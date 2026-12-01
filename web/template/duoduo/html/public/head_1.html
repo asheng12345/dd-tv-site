@@ -1,0 +1,36 @@
+<div class="dd-header">
+<div class="dd-wrap dd-hinner">
+<a class="dd-logo" href="{$maccms.path}" title="{$maccms.site_name}"><span class="dd-logo-name">{$maccms.site_name}</span><span class="dd-logo-line"></span><span class="dd-logo-url">{$maccms.site_url}</span></a>
+<nav class="dd-nav">
+{maccms:type ids="20,21,23,22" order="asc" by="sort"}
+<a href="{:mac_url_type($vo)}" {if condition="$obj.type_id eq $vo.type_id"}class="on"{/if}>{if condition="$vo.type_id eq 21"}剧集{else/}{$vo.type_name}{/if}</a>
+{/maccms:type}
+<a href="{:mac_url('label/top')}">排行榜</a>
+<a href="{:mac_url('gbook/index')}">留言板</a>
+</nav>
+<div class="dd-searchwrap">
+<form class="dd-search" method="post" action="{:mac_url('vod/search')}">
+<input name="wd" id="dd-wd" type="text" placeholder="输入影片名称或演员..." autocomplete="off" />
+<button type="submit" class="dd-sbtn" aria-label="搜索"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></button>
+</form>
+<div class="dd-spop">
+<div class="dd-sp-hist" style="display:none">
+<div class="dd-sp-h"><span>历史搜索</span><a href="javascript:;" class="dd-sp-clear" title="清空历史搜索"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></a></div>
+<div class="dd-sp-tags"></div>
+</div>
+<div class="dd-sp-hot">
+<div class="dd-sp-h"><span>热门搜索</span></div>
+<div class="dd-sp-hotlist">
+{maccms:vod num="8" type="all" order="desc" by="hits"}
+<a href="{:mac_url_vod_play($vo)}?dd_play=1&dd_first=1"><em>{$key}</em>{$vo.vod_name}</a>
+{/maccms:vod}
+</div>
+</div>
+</div>
+</div>
+<div class="dd-hiswrap">
+<a href="javascript:;" class="dd-history" id="dd-his-btn"><svg class="dd-hico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span class="dd-his-txt">观看记录</span></a>
+<div class="dd-hispanel" id="dd-hispanel"></div>
+</div>
+</div>
+</div>

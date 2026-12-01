@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+<meta charset="UTF-8">
+<title>留言板 - {$maccms.site_name}</title>
+<meta name="keywords" content="留言板,{$maccms.site_name}" />
+<meta name="description" content="留言板 - {$maccms.site_name}" />
+{include file="public/include"}
+<link href="{$maccms.path_tpl}css/gbook-ref.css?v=20261102c" rel="stylesheet" />
+<script>
+// 与模板风格一致的小卡片弹窗（带遮罩 + “已阅”关闭）
+function ddAlert(msg, opts){
+  opts = opts || {};
+  var cls = opts.type === 'err' ? ' err' : '';
+  var mask = $('<div class="dd-modal-mask"><div class="dd-modal'+cls+'">'+
+    '<div class="dd-modal-title">'+(opts.title || '提示')+'</div>'+
+    '<div class="dd-modal-msg"></div>'+
+    '<button type="button" class="dd-modal-ok">关闭</button>'+
+    '</div></div>');
+  mask.find('.dd-modal-msg').text(msg || '');
+  $('body').append(mask);
+  requestAnimationFrame(function(){ mask.addClass('show'); });
+  function close(){
+    mask.removeClass('show');
+    setTimeout(function(){ mask.remove(); }, 200);
+    if(typeof opts.onClose === 'function'){ opts.onClose(); }
+  }
+  mask.find('.dd-modal-ok').on('click', function(e){ e.stopPropagation(); close(); });
+  mask.on('click', function(e){ if(e.target === mask[0]) close(); });
+  return close;
+}
+$(function(){
+  MAC.Gbook.Login = {$gbook.login};
+  MAC.Gbook.Verify = {$gbook.verify};
+  MAC.Gbook.Init();
+  // 验证码：点击图片刷新
+  $('body').on('click', '.mac_verify_img', function(){
+    this.src = '/index.php/verify/index.html?' + Date.now();
+  });
+  // 覆盖提交逻辑：用自定义小卡片弹窗提示，带“已阅”关闭
+  MAC.Gbook.Submit = function(){
+    if($(".gbook_content").val() == ''){
+      ddAlert('请输入您的留言', {type:'err'});
+      return false;
+    }
+    $.ajax({
+      type: 'post',
+      url: maccms.path + '/index.php/gbook/saveData',
+      data: $('.gbook_form').serialize(),
+      success: function($r){
+        if($r.code == 1){
+          ddAlert($r.msg || '留言成功', { onClose: function(){ location.reload(); } });
+        } else {
+          ddAlert($r.msg || '提交失败', {type:'err'});
+          if(MAC.Gbook.Verify == 1){ MAC.Verify.Refresh(); }
+        }
+      },
+      error: function(){
+        ddAlert('网络异常，请重试', {type:'err'});
+      }
+    });
+  };
+});
+</script>
+</head>
+<body class="dd-body">
+{include file="public/head_1"}
+<div class="dd-wrap">
+<div class="dd-gb">
+
+  <div class="dd-gb-head">
+    <h1>留言板</h1>
+    <p>求片 / 报错 / 建议，都可以在这里说。</p>
+  </div>
+
+  <div class="dd-gb-card dd-gb-formwrap">
+    <form class="gbook_form">
+      <textarea name="gbook_content" class="gbook_content" maxlength="200" placeholder="说点什么…（求片请写片名）"></textarea>
+      <div class="dd-gb-formfoot">
+        <div class="dd-gb-cap">
+          {if condition="$gbook.verify eq 1"}
+          <input type="text" name="verify" class="dd-verify-in" placeholder="验证码" autocomplete="off" />
+          <img class="mac_verify_img" src="/index.php/verify/index.html" title="看不清楚？点击换一张" alt="验证码" />
+          {/if}
+        </div>
+        <div class="dd-gb-count">还可输入 <span class="gbook_remaining remaining">200</span></div>
+        <button type="button" class="gbook_submit">发送留言</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="dd-gb-list">
+    {maccms:gbook num="20" paging="yes" order="desc" by="id"}
+    <div class="dd-gb-item">
+      <div class="dd-gb-ava">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      </div>
+      <div class="dd-gb-main">
+        <div class="dd-gb-meta">
+          <b>{$vo.gbook_name}</b>
+          <span>{$vo.gbook_time|date='Y-m-d H:i',###}</span>
+        </div>
+        <div class="dd-gb-txt">{$vo.gbook_content}</div>
+        {if condition="$vo.gbook_reply_time gt 0"}
+        <div class="dd-gb-reply">
+          <div class="dd-gb-replymeta"><b>管理员回复</b><span>{$vo.gbook_reply_time|date='Y-m-d H:i',###}</span></div>
+          <div class="dd-gb-replytxt">{$vo.gbook_reply}</div>
+        </div>
+        {/if}
+      </div>
+    </div>
+    {/maccms:gbook}
+
+    {if condition="$__PAGING__.record_total eq 0"}
+    <div class="dd-gb-empty">还没有留言，来抢沙发。</div>
+    {/if}
+
+    {if condition="$__PAGING__.page_total gt 1"}
+    <div class="dd-pager">
+      <a href="{$__PAGING__.page_url|mac_url_page=$__PAGING__.page_prev}">‹</a>
+      <span class="cur">{$__PAGING__.page_current} / {$__PAGING__.page_total}</span>
+      <a href="{$__PAGING__.page_url|mac_url_page=$__PAGING__.page_next}">›</a>
+    </div>
+    {/if}
+  </div>
+
+</div>
+</div>
+{include file="public/foot"}
+</body>
+</html>

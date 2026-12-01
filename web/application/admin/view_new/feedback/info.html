@@ -1,0 +1,83 @@
+{include file="../../../application/admin/view_new/public/head" /}
+<div class="page-container p10">
+    <form class="layui-form layui-form-pane" method="post" action="">
+        <input id="feedback_id" name="feedback_id" type="hidden" value="{$info.feedback_id}">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">类型：</label>
+            <div class="layui-input-inline w130">
+                <input type="text" class="layui-input" readonly value="
+                {if condition="$info.feedback_type eq 'bug'"}打不开/报错
+                {elseif condition="$info.feedback_type eq 'play'"}播放异常
+                {elseif condition="$info.feedback_type eq 'content'"}内容错误
+                {elseif condition="$info.feedback_type eq 'feature'"}功能建议
+                {else}其他{/if}">
+            </div>
+            <label class="layui-form-label">提交时间：</label>
+            <div class="layui-input-inline w130">
+                <input type="text" class="layui-input" readonly value="{$info.time_text}">
+            </div>
+            <label class="layui-form-label">IP：</label>
+            <div class="layui-input-inline w130">
+                <input type="text" class="layui-input" readonly value="{$info.ip_text}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">联系方式：</label>
+            <div class="layui-input-inline" style="width:320px">
+                <input type="text" class="layui-input" readonly value="{$info.feedback_contact|htmlspecialchars}">
+            </div>
+            <label class="layui-form-label">提交用户：</label>
+            <div class="layui-input-inline w130">
+                <input type="text" class="layui-input" readonly value="{$info.feedback_user_name|htmlspecialchars}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">相关影片：</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" readonly value="{$info.feedback_vod_name|htmlspecialchars}{if condition="$info.feedback_ep != ''"} · {$info.feedback_ep|htmlspecialchars}{/if}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">页面地址：</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" readonly value="{$info.feedback_url|htmlspecialchars}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">反馈内容：</label>
+            <div class="layui-input-block">
+                <textarea class="layui-textarea" readonly rows="6">{$info.feedback_content|htmlspecialchars}</textarea>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">处理状态：</label>
+            <div class="layui-input-inline w100">
+                <select name="feedback_status">
+                    <option value="0" {if condition="$info.feedback_status eq 0"}selected{/if}>待处理</option>
+                    <option value="1" {if condition="$info.feedback_status eq 1"}selected{/if}>已处理</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">回复内容：</label>
+            <div class="layui-input-block">
+                <textarea class="layui-textarea" name="feedback_reply" rows="5" placeholder="填写后会显示在 APP「我的反馈」里给用户看">{$info.feedback_reply|htmlspecialchars}</textarea>
+            </div>
+        </div>
+
+        <div class="layui-form-item center">
+            <div class="layui-input-block">
+                <button type="submit" class="layui-btn" lay-submit="" lay-filter="formSubmit" data-child="true">{:lang('btn_save')}</button>
+                <button class="layui-btn layui-btn-primary" type="reset">{:lang('btn_reset')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+{include file="../../../application/admin/view_new/public/foot" /}

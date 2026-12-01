@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频上传 · 看了么</title>
+<style>
+  :root{--bg:#0f0e0c;--card:#1a1815;--line:rgba(255,255,255,.08);--gold:#eab308;--text:#e7e5e4;--sub:#9ca3af;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 18px 64px}
+  h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
+  h1 span{color:var(--gold)}
+  .sub{margin:0 0 24px;color:var(--sub);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px}
+  .drop{display:block;border:2px dashed rgba(255,255,255,.15);border-radius:14px;padding:40px 20px;text-align:center;cursor:pointer;transition:.18s;background:rgba(255,255,255,.02)}
+  .drop:hover,.drop.over{border-color:var(--gold);background:rgba(234,179,8,.06)}
+  .drop svg{width:46px;height:46px;stroke:var(--gold);fill:none;stroke-width:1.8;margin-bottom:10px}
+  #dropText{font-size:16px;font-weight:600}
+  .hint{color:var(--sub);font-size:12.5px;margin-top:6px}
+  .fileinfo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;background:#141210;border:1px solid var(--line);border-radius:10px;font-size:14px}
+  .fileinfo .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .fileinfo .fsize{color:var(--sub);flex:none}
+  .row{display:flex;gap:10px;margin-top:16px}
+  .token{flex:1;min-width:0;background:#141210;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 14px;font-size:14px;outline:none}
+  .token:focus{border-color:var(--gold)}
+  .btn{flex:none;background:linear-gradient(135deg,#f5c518,#eab308);color:#1a1408;border:0;border-radius:10px;padding:11px 26px;font-size:15px;font-weight:800;cursor:pointer;transition:.15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+  .progress{margin-top:18px}
+  .bar{height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar-in{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#eab308,#f5c518);transition:width .15s}
+  .pinfo{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--sub)}
+  .pinfo #pct{color:var(--gold);font-weight:700;font-size:14px}
+  .result{margin-top:16px;padding:14px;border-radius:10px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);font-size:14px;display:none}
+  .result a{color:#4ade80;word-break:break-all}
+  .listhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .listhead h2{margin:0;font-size:18px}
+  .mini{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer}
+  .mini:hover{border-color:var(--gold);color:var(--gold)}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#141210;border:1px solid var(--line);border-radius:10px;font-size:14px}
+  .item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .meta{color:var(--sub);font-size:12.5px;flex:none}
+  .item a{color:var(--gold);text-decoration:none;font-size:13px;flex:none}
+  .item a:hover{text-decoration:underline}
+  .empty{color:var(--sub);font-size:14px;text-align:center;padding:20px 0}
+  .disk{color:var(--sub);font-size:12.5px;margin-top:12px;text-align:right}
+  @media(max-width:520px){.row{flex-direction:column}.btn{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>视频上传 <span>· 看了么</span></h1>
+  <p class="sub">支持 1G 以上大文件 · 分片上传 · 失败自动重试</p>
+
+  <div class="card">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="video/*,.mkv,.ts,.m3u8,.flv,.avi,.mov,.wmv,.rmvb,.mpg,.mpeg,.m4v,.webm,.3gp" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <div id="dropText">点击或拖拽视频文件到此处</div>
+      <div class="hint">支持 mp4 / mkv / mov / avi / flv / ts / m3u8 等</div>
+    </label>
+
+    <div class="fileinfo" id="fileInfo" style="display:none">
+      <span class="fname" id="fname"></span>
+      <span class="fsize" id="fsize"></span>
+    </div>
+
+    <div class="row">
+      <input type="text" id="token" class="token" placeholder="上传口令" autocomplete="off">
+      <button id="btn" class="btn" disabled>开始上传</button>
+    </div>
+
+    <div class="progress" id="progress" style="display:none">
+      <div class="bar"><div class="bar-in" id="barIn"></div></div>
+      <div class="pinfo">
+        <span id="pct">0%</span>
+        <span id="speed">—</span>
+        <span id="eta"></span>
+      </div>
+    </div>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="card">
+    <div class="listhead"><h2>已上传视频</h2><button class="mini" id="reload">刷新</button></div>
+    <div class="list" id="list"><div class="empty">加载中…</div></div>
+    <div class="disk" id="disk"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var CHUNK = 8 * 1024 * 1024;   // 8MB / 片
+  var MAX_RETRY = 3;
+  var file = null, uploading = false, lastBytes = 0, lastTime = 0, speed = 0;
+
+  var $ = function(s){ return document.querySelector(s); };
+  var drop = $('#drop'), fileInput = $('#file'), btn = $('#btn'),
+      fileInfo = $('#fileInfo'), fnameEl = $('#fname'), fsizeEl = $('#fsize'),
+      progress = $('#progress'), barIn = $('#barIn'), pctEl = $('#pct'),
+      speedEl = $('#speed'), etaEl = $('#eta'), result = $('#result'),
+      tokenEl = $('#token'), listEl = $('#list'), diskEl = $('#disk');
+
+  function fmtSize(b){
+    if(b==null) return '';
+    var u=['B','KB','MB','GB','TB'], i=0; b=Number(b);
+    while(b>=1024 && i<u.length-1){ b/=1024; i++; }
+    return (i===0? b : b.toFixed(b<10?2:1)) + ' ' + u[i];
+  }
+  function fmtDur(s){
+    if(!isFinite(s)||s<0) return '';
+    s=Math.round(s);
+    var m=Math.floor(s/60), sec=s%60;
+    if(m<60) return m+'分'+(sec<10?'0':'')+sec+'秒';
+    var h=Math.floor(m/60); m=m%60;
+    return h+'时'+m+'分';
+  }
+
+  function setFile(f){
+    if(!f) return;
+    file = f;
+    fnameEl.textContent = f.name;
+    fsizeEl.textContent = fmtSize(f.size);
+    fileInfo.style.display = 'flex';
+    btn.disabled = false;
+    result.style.display = 'none';
+  }
+
+  fileInput.addEventListener('change', function(e){ setFile(e.target.files[0]); });
+  ['dragenter','dragover'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function(e){
+    if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){ setFile(e.dataTransfer.files[0]); }
+  });
+
+  function updateProgress(done, total){
+    var pct = total>0 ? Math.min(100, Math.floor(done/total*100)) : 0;
+    barIn.style.width = pct + '%';
+    pctEl.textContent = pct + '%';
+    var now = Date.now();
+    if(lastTime){
+      var dt = (now - lastTime)/1000;
+      if(dt > 0){ speed = (done - lastBytes)/dt; }
+    }
+    lastBytes = done; lastTime = now;
+    if(speed > 1){
+      speedEl.textContent = fmtSize(speed) + '/s';
+      var remain = (total - done) / speed;
+      etaEl.textContent = remain > 0 ? ('剩余约 ' + fmtDur(remain)) : '';
+    } else {
+      speedEl.textContent = fmtSize(done) + ' / ' + fmtSize(total);
+      etaEl.textContent = '';
+    }
+  }
+
+  function uploadChunk(blob, uploadId, index, total, token, onProg, retry){
+    retry = retry || 0;
+    return new Promise(function(resolve, reject){
+      var fd = new FormData();
+      fd.append('chunk', blob);
+      fd.append('uploadId', uploadId);
+      fd.append('index', index);
+      fd.append('total', total);
+      fd.append('token', token);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', 'chunk.php');
+      xhr.upload.onprogress = function(e){ if(e.lengthComputable){ onProg(e.loaded); } };
+      xhr.onload = function(){
+        if(xhr.status === 200){
+          try{
+            var j = JSON.parse(xhr.responseText);
+            if(j.ok){ resolve(j); } else { reject(new Error(j.msg || ('分片 ' + index + ' 失败'))); }
+          }catch(err){ reject(new Error('分片响应异常')); }
+        } else {
+          reject(new Error('HTTP ' + xhr.status));
+        }
+      };
+      xhr.onerror = function(){ reject(new Error('网络错误')); };
+      xhr.send(fd);
+    }).catch(function(err){
+      if(retry < MAX_RETRY){
+        var wait = 800 * (retry + 1);
+        return new Promise(function(r){ setTimeout(r, wait); })
+          .then(function(){ return uploadChunk(blob, uploadId, index, total, token, onProg, retry + 1); });
+      }
+      throw err;
+    });
+  }
+
+  function merge(uploadId, name, total, token){
+    return new Promise(function(resolve, reject){
+      var fd = new FormData();
+      fd.append('uploadId', uploadId);
+      fd.append('name', name);
+      fd.append('total', total);
+      fd.append('token', token);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', 'merge.php');
+      xhr.onload = function(){
+        try{ resolve(JSON.parse(xhr.responseText)); }
+        catch(e){ reject(new Error('合并响应异常')); }
+      };
+      xhr.onerror = function(){ reject(new Error('合并网络错误')); };
+      xhr.send(fd);
+    });
+  }
+
+  function startUpload(){
+    if(!file || uploading) return;
+    var token = tokenEl.value.trim();
+    if(!token){ alert('请先输入上传口令'); tokenEl.focus(); return; }
+
+    uploading = true;
+    btn.disabled = true;
+    btn.textContent = '上传中…';
+    result.style.display = 'none';
+    progress.style.display = 'block';
+    barIn.style.width = '0%'; pctEl.textContent = '0%';
+    speedEl.textContent = '—'; etaEl.textContent = '';
+    lastBytes = 0; lastTime = 0; speed = 0;
+
+    var uploadId = Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+    var total = Math.ceil(file.size / CHUNK);
+    var uploadedBytes = 0;
+
+    function next(i){
+      if(i >= total){
+        pctEl.textContent = '100%'; barIn.style.width = '100%';
+        speedEl.textContent = '正在合并…'; etaEl.textContent = '';
+        merge(uploadId, file.name, total, token).then(function(r){
+          if(r && r.ok){
+            showResult(r);
+          } else {
+            alert('合并失败：' + ((r && r.msg) || '未知错误'));
+          }
+        }).catch(function(err){
+          alert('合并失败：' + err.message);
+        }).then(function(){
+          uploading = false; btn.disabled = false; btn.textContent = '开始上传';
+        });
+        return;
+      }
+      var start = i * CHUNK, end = Math.min(start + CHUNK, file.size);
+      var blob = file.slice(start, end);
+      uploadChunk(blob, uploadId, i, total, token, function(loaded){
+        updateProgress(uploadedBytes + loaded, file.size);
+      }).then(function(){
+        uploadedBytes += blob.size;
+        updateProgress(uploadedBytes, file.size);
+        next(i + 1);
+      }).catch(function(err){
+        alert('第 ' + (i + 1) + ' 片上传失败：' + err.message);
+        uploading = false; btn.disabled = false; btn.textContent = '重新上传';
+      });
+    }
+
+    next(0);
+  }
+
+  function showResult(r){
+    progress.style.display = 'block';
+    pctEl.textContent = '完成'; speedEl.textContent = fmtSize(r.size); etaEl.textContent = '';
+    var fullUrl = new URL(r.url, location.href).href;
+    result.innerHTML = '';
+    var line1 = document.createElement('div');
+    line1.textContent = '上传成功：' + (r.name || '');
+    var line2 = document.createElement('div');
+    line2.style.marginTop = '6px';
+    var a = document.createElement('a');
+    a.href = fullUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = fullUrl;
+    line2.appendChild(a);
+    var line3 = document.createElement('div');
+    line3.style.marginTop = '8px';
+    var cp = document.createElement('button');
+    cp.className = 'mini'; cp.textContent = '复制链接';
+    cp.onclick = function(){
+      try{ navigator.clipboard.writeText(fullUrl); cp.textContent = '已复制 ✓'; }
+      catch(e){ prompt('复制下面的链接：', fullUrl); }
+      setTimeout(function(){ cp.textContent = '复制链接'; }, 1600);
+    };
+    line3.appendChild(cp);
+    result.appendChild(line1); result.appendChild(line2); result.appendChild(line3);
+    result.style.display = 'block';
+    loadList();
+  }
+
+  function loadList(){
+    fetch('list.php?t=' + Date.now()).then(function(r){ return r.json(); }).then(function(j){
+      listEl.innerHTML = '';
+      if(j && j.ok && j.items && j.items.length){
+        j.items.forEach(function(it){
+          var row = document.createElement('div'); row.className = 'item';
+          var nm = document.createElement('span'); nm.className = 'name'; nm.textContent = it.name;
+          var meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = fmtSize(it.size);
+          var a = document.createElement('a');
+          a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '播放/下载';
+          row.appendChild(nm); row.appendChild(meta); row.appendChild(a);
+          listEl.appendChild(row);
+        });
+      } else {
+        var e = document.createElement('div'); e.className = 'empty'; e.textContent = '还没有上传任何视频';
+        listEl.appendChild(e);
+      }
+      if(j && typeof j.disk_free === 'number'){
+        diskEl.textContent = '服务器剩余空间：' + fmtSize(j.disk_free);
+      }
+    }).catch(function(){
+      listEl.innerHTML = '<div class="empty">列表加载失败</div>';
+    });
+  }
+
+  btn.addEventListener('click', startUpload);
+  $('#reload').addEventListener('click', loadList);
+  loadList();
+})();
+</script>
+</body>
+</html>

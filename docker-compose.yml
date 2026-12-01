@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mariadb:10.6
+    container_name: dd-tv-db
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-dd_root_change_me}"
+      MARIADB_DATABASE: "${DB_NAME:-maccms}"
+      MARIADB_USER: "${DB_USER:-maccms}"
+      MARIADB_PASSWORD: "${DB_PASSWORD:-dd_db_change_me}"
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    networks: [dd-net]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${DB_ROOT_PASSWORD:-dd_root_change_me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  php:
+    build: ./docker/phpfpm
+    image: dd-tv-php:latest
+    container_name: dd-tv-php
+    restart: unless-stopped
+    working_dir: /var/www/html
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: "${DB_NAME:-maccms}"
+      DB_USER: "${DB_USER:-maccms}"
+      DB_PASSWORD: "${DB_PASSWORD:-dd_db_change_me}"
+    volumes:
+      - ./web:/var/www/html
+      - ./docker/phpfpm/zz-opcache.ini:/usr/local/etc/php/conf.d/zz-opcache.ini:ro
+      - ./docker/phpfpm/zzz-fpm-pool.conf:/usr/local/etc/php-fpm.d/zzz-fpm-pool.conf:ro
+    networks: [dd-net]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: nginx:alpine
+    container_name: dd-tv-web
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./web:/var/www/html
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [dd-net]
+    depends_on: [php]
+
+networks:
+  dd-net:
+
+volumes:
+  db-data:

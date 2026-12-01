@@ -1,0 +1,158 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"/><script>var coverSupport = 'CSS' in window && typeof CSS.supports === 'function' && (CSS.supports('top: env(a)') ||
+        CSS.supports('top: constant(a)'))
+      document.write(
+        '<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0' +
+        (coverSupport ? ', viewport-fit=cover' : '') + '" />')</script><script>// 套壳 App 内才加这个类：去掉长按选字、图片菜单、点击高亮等网页痕迹（浏览器/网页版不受影响）
+      try {
+        if (navigator.userAgent.indexOf('DDMaccmsApp') >= 0) {
+          document.documentElement.className += ' dd-app'
+        }
+      } catch (e) {}</script><title>看了么</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0d0d'/%3E%3Cpath d='M26 19 L47 32 L26 45 Z' fill='%23e8c37a'/%3E%3C/svg%3E"/><link rel="stylesheet" href="/h5/static/index.css"/><style>/* 黑金底：整页任何空白处都不允许出现白色 */
+      html,
+      body {
+        background: #0d0d0d;
+        margin: 0;
+      }
+
+      /* ---------- H5 首屏：黑底金 Logo，uni-app 挂载后淡出 ---------- */
+      #dd-boot {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 9999;
+        background: #0d0d0d;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+      #dd-boot .bl {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        border: 2px solid #e8c37a;
+        border-radius: 24px;
+        box-shadow: 0 0 44px rgba(232, 195, 122, 0.22);
+      }
+      #dd-boot .bl::after {
+        content: '';
+        position: absolute;
+        left: 36px;
+        top: 30px;
+        width: 0;
+        height: 0;
+        border-left: 26px solid #e8c37a;
+        border-top: 18px solid transparent;
+        border-bottom: 18px solid transparent;
+      }
+      #dd-boot .bn {
+        margin-top: 22px;
+        font-size: 20px;
+        letter-spacing: 8px;
+        text-indent: 8px;
+        font-weight: 600;
+        background: linear-gradient(180deg, #f4dba8, #c9a04f);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      #dd-boot .bb {
+        position: absolute;
+        left: 50%;
+        bottom: 72px;
+        transform: translateX(-50%);
+        width: 128px;
+        height: 2px;
+        border-radius: 2px;
+        background: #262626;
+        overflow: hidden;
+      }
+      #dd-boot .bb::after {
+        content: '';
+        display: block;
+        width: 46%;
+        height: 100%;
+        background: linear-gradient(90deg, rgba(232, 195, 122, 0), #e8c37a, rgba(232, 195, 122, 0));
+        animation: dd-boot-run 1.15s linear infinite;
+      }
+      @keyframes dd-boot-run {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(240%);
+        }
+      }
+
+      /* ---------- 仅套壳 App 内生效：去掉网页痕迹 ---------- */
+      .dd-app,
+      .dd-app body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior: none;
+      }
+      /* 输入框仍然可以正常选中/粘贴 */
+      .dd-app input,
+      .dd-app textarea,
+      .dd-app uni-input input,
+      .dd-app uni-textarea textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+
+      /* uni-app 容器：显式铺黑底，避免首屏淡出后到内容之间露白 */
+      uni-app {
+        display: block;
+        min-height: 100vh;
+        background: #0d0d0d;
+      }
+
+      /* 大屏(≥520px：大屏手机/平板/横屏/桌面)下按手机宽度居中显示，避免 rpx 被拉成巨无霸 */
+      @media screen and (min-width: 520px) {
+        uni-app {
+          display: block;
+          width: 100%;
+          max-width: 520px;
+          margin: 0 auto;
+          min-height: 100vh;
+          background: #0d0d0d;
+          box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+        }
+        /* fixed 定位的元素不受 uni-app 宽度约束，需单独居中，否则横屏会铺满整屏 */
+        .header,
+        .tabbar,
+        .sheet {
+          max-width: 520px !important;
+          margin-left: auto !important;
+          margin-right: auto !important;
+        }
+      }</style><script defer="defer" src="/h5/static/js/chunk-vendors.1a580caf.js"></script><script defer="defer" src="/h5/static/js/index.d58bcf82.js"></script></head><body><div id="app"></div><div id="dd-boot"><div class="bl"></div><div class="bn">看了么</div><div class="bb"></div></div><script>// uni-app 挂载（uni-page-body 出现）后淡出首屏，最多等 15s
+      (function () {
+        var boot = document.getElementById('dd-boot');
+        if (!boot) return;
+        var done = false;
+        function hide() {
+          if (done) return;
+          done = true;
+          boot.style.opacity = '0';
+          setTimeout(function () {
+            if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
+          }, 340);
+        }
+        var timer = setInterval(function () {
+          if (document.querySelector('uni-app uni-page-body')) {
+            clearInterval(timer);
+            setTimeout(hide, 180);
+          }
+        }, 100);
+        setTimeout(function () {
+          clearInterval(timer);
+          hide();
+        }, 15000);
+      })();</script></body></html>

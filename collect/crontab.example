@@ -1,0 +1,23 @@
+# ============================================================
+# crontab 示例（Linux 宿主）
+#   安装： crontab -e  把下面的行粘进去，把 /opt/dd-tv 换成你的实际路径
+#   要求： 宿主机已装 python3，且当前用户在 docker 组（可用 docker exec 免 sudo）
+# ============================================================
+
+# 每小时第 20 分：四源 + 自营线路增量采集（主力）
+20 * * * * /bin/bash /opt/dd-tv/collect/run_today_all.sh
+
+# 每分钟：消费后台「调度任务」写入的触发标记（让后台按钮能立即跑一次）
+* * * * * /bin/bash /opt/dd-tv/collect/run_collect_flag.sh
+
+# 每天 02:00：夜间全量并线补全 + 同步搜索索引
+0 2 * * * /bin/bash /opt/dd-tv/collect/run_night_all.sh
+
+# 每 5 分钟：内存看门狗（内存 < 100MB 时叫停批量脚本，防整机假死）
+*/5 * * * * /bin/bash /opt/dd-tv/collect/mem_watch.sh >/dev/null 2>&1
+
+# 每小时：同步播放量到排序字段
+7 * * * * python3 /opt/dd-tv/collect/sync_vod_hits.py >> /opt/dd-tv/collect/sync_vod_hits.log 2>&1
+
+# 每 10 分钟：首页板块静态直出（减轻首页 PHP 压力）
+*/10 * * * * /bin/bash /opt/dd-tv/collect/gen_rank_sections.sh >> /dev/null 2>&1

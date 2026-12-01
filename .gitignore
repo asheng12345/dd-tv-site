@@ -1,0 +1,22 @@
+# ===== 运行时产物 =====
+web/runtime/
+web/appapi/cache/
+web/appapi/data/ops_sess/
+web/static/imgcache/
+web/application/data/backup/
+collect/*.log
+collect/*.lock
+
+# ===== 本地环境 =====
+.env
+*.bak
+*.bak.*
+*.bak_*
+*.orig
+
+# ===== 系统 =====
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+node_modules/

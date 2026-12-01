@@ -1,0 +1,131 @@
+{include file="../../../application/admin/view_new/public/head" /}
+<style>
+.page-container .layui-form-label { width: 110px; white-space: nowrap; }
+.page-container .layui-input-block { margin-left: 140px; }
+.page-container .layui-form-item .layui-word-aux { display: block; padding-top: 6px; line-height: 1.5; }
+.dd-ann-preview { padding: 18px 20px; line-height: 1.8; }
+.dd-ann-preview h3 { margin-bottom: 10px; font-size: 17px; color: #b8860b; }
+.dd-ann-preview .bd { white-space: pre-wrap; color: #444; }
+.dd-ann-preview .lk { margin-top: 10px; color: #888; font-size: 12px; }
+</style>
+<div class="page-container p10">
+
+    <blockquote class="layui-elem-quote">网站公告：仅网站首页以居中弹窗展示，复用现有通知弹窗样式；关闭开关或到期后自动消失。</blockquote>
+
+    <form class="layui-form" method="post" action="{:url('save')}">
+        <input type="hidden" name="__token__" value="{:mac_admin_csrf_token()}">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">启用公告</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="enabled" value="1" lay-skin="switch" lay-text="启用|停用" {if condition="$enabled eq '1'"}checked{/if}>
+                <div class="layui-word-aux">关闭后首页立即不再弹出，已填内容保留。</div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">公告 ID</label>
+            <div class="layui-input-block">
+                <input type="text" name="id" class="layui-input" value="{$n.id|default=''|mac_filter_xss}" placeholder="留空自动生成 notice_日期">
+                <div class="layui-word-aux">换一个新 ID 会让「每天只弹一次」的已读记录失效，用户立即重新看到公告。</div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">标题</label>
+            <div class="layui-input-block">
+                <input type="text" name="title" class="layui-input" value="{$n.title|default=''|mac_filter_xss}" placeholder="公告标题">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">正文</label>
+            <div class="layui-input-block">
+                <textarea name="body" class="layui-textarea" rows="6" placeholder="公告正文，纯文本">{$n.body|default=''|mac_filter_xss}</textarea>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">类型</label>
+            <div class="layui-input-block">
+                <select name="type">
+                    <option value="info" {if condition="!isset($n['type']) or $n['type'] eq 'info'"}selected{/if}>普通（金色）</option>
+                    <option value="warn" {if condition="isset($n['type']) and $n['type'] eq 'warn'"}selected{/if}>提醒（橙色）</option>
+                    <option value="danger" {if condition="isset($n['type']) and $n['type'] eq 'danger'"}selected{/if}>重要（红色）</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">跳转链接</label>
+            <div class="layui-input-block">
+                <input type="text" name="link" class="layui-input" value="{$n.link|default=''|mac_filter_xss}" placeholder="https://… 留空则不显示按钮">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">链接文案</label>
+            <div class="layui-input-block">
+                <input type="text" name="link_text" class="layui-input" value="{$n.link_text|default=''|mac_filter_xss}" placeholder="默认：查看详情">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">生效开始</label>
+            <div class="layui-input-block">
+                <input type="text" name="start" class="layui-input" value="{$n.start|default=''|mac_filter_xss}" placeholder="YYYY-MM-DD HH:mm:ss，留空不限">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">生效结束</label>
+            <div class="layui-input-block">
+                <input type="text" name="end" class="layui-input" value="{$n.end|default=''|mac_filter_xss}" placeholder="YYYY-MM-DD HH:mm:ss，留空不限">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">延迟显示</label>
+            <div class="layui-input-block">
+                <input type="number" name="delay_ms" class="layui-input" value="{$n.delay_ms|default='1500'}" min="0" max="60000" placeholder="毫秒，0~60000">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">每天只弹一次</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="once_per_day" value="1" lay-skin="switch" lay-text="是|否" {if condition="isset($n['once_per_day']) and $n['once_per_day'] eq 1"}checked{/if}>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button type="button" class="layui-btn layui-btn-primary" id="btnPreview">预览</button>
+                <button class="layui-btn" lay-submit lay-filter="formSubmit">保存公告</button>
+                <a href="{:url('index')}" class="layui-btn layui-btn-primary">重置</a>
+            </div>
+        </div>
+    </form>
+
+</div>
+
+{include file="../../../application/admin/view_new/public/foot" /}
+<script type="text/javascript">
+layui.use(['form', 'layer'], function () {
+    var form = layui.form, layer = layui.layer;
+    document.getElementById('btnPreview').addEventListener('click', function () {
+        var g = function (n) { var e = document.getElementsByName(n)[0]; return e ? (e.value || '').trim() : ''; };
+        var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+        if (!g('title') && !g('body')) { layer.msg('标题和正文不能同时为空'); return; }
+        var html = '<div class="dd-ann-preview">'
+            + '<h3>' + esc(g('title')) + '</h3>'
+            + '<div class="bd">' + esc(g('body')) + '</div>'
+            + (g('link') ? '<div class="lk">' + esc(g('link_text') || '查看详情') + ' → ' + esc(g('link')) + '</div>' : '')
+            + '</div>';
+        layer.open({ type: 1, title: '公告预览', area: ['520px', 'auto'], content: html, btn: ['关闭'] });
+    });
+    form.render();
+});
+</script>
+</body>
+</html>

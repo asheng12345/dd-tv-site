@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+<meta charset="UTF-8">
+<title>{$maccms.site_name} - 高清影视免费在线观看</title>
+<meta name="keywords" content="{$maccms.site_keywords}" />
+<meta name="description" content="{$maccms.site_description}" />
+{include file="public/include"}
+</head>
+<body class="dd-body">
+{include file="public/head"}
+<div class="dd-wrap">
+
+<!-- 首页大图幻灯片 -->
+<div class="dd-hero">
+<div class="dd-hero-track">
+{include file="index/hero_block"}
+</div>
+<div class="dd-hero-arrow dd-hero-prev" role="button" aria-label="上一张"></div>
+<div class="dd-hero-arrow dd-hero-next" role="button" aria-label="下一张"></div>
+<div class="dd-hero-dots"></div>
+</div>
+
+<!-- 首页板块（照搬 xds：热门推荐/电影/剧集/动漫/综艺） -->
+<div id="dd-xds-sections">{include file="index/sections_block"}</div>
+
+</div>
+<!-- dd_announce: 公告弹窗仅首页生效 -->
+<script>window.__DD_IS_HOME__=1;</script>
+{include file="public/foot"}
+<script>
+$(function(){
+  /* 首页大图幻灯片 hero */
+  var $h=$('.dd-hero');
+  if($h.length){
+    var $s=$h.find('.dd-hero-slide'), n=$s.length, i=0, timer=null;
+    var $dots=$h.find('.dd-hero-dots');
+    if(n){
+      for(var k=0;k<n;k++){ $dots.append('<span class="dd-hero-dot'+(k===0?' on':'')+'" data-i="'+k+'"></span>'); }
+      function go(x){
+        i=(x+n)%n;
+        $s.removeClass('on').eq(i).addClass('on');
+        $dots.find('.dd-hero-dot').removeClass('on').eq(i).addClass('on');
+      }
+      go(0);
+      function auto(){ stop(); timer=setInterval(function(){ go(i+1); },10000); }
+      function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+      auto();
+      $dots.on('click','.dd-hero-dot',function(){ go(parseInt($(this).attr('data-i'),10)); auto(); });
+      $h.on('click','.dd-hero-prev',function(e){ e.preventDefault(); e.stopPropagation(); go(i-1); auto(); });
+      $h.on('click','.dd-hero-next',function(e){ e.preventDefault(); e.stopPropagation(); go(i+1); auto(); });
+    }
+  }
+  /* 幻灯片 2~5 张背景延迟到首屏后注入 */
+  function ddLazyHero(){
+    $('.dd-hero [data-bg]').each(function(){
+      var u=this.getAttribute('data-bg');
+      if(u){ this.style.backgroundImage='url("'+u+'")'; this.removeAttribute('data-bg'); }
+    });
+  }
+  if(document.readyState==='complete'){ setTimeout(ddLazyHero,250); }
+  else { window.addEventListener('load',function(){ setTimeout(ddLazyHero,250); }); }
+  /* 热门推荐（分类卡片网格，无需轮播脚本） */
+});
+</script>
+</body>
+</html>

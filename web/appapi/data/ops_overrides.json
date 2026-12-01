@@ -1,0 +1,21 @@
+{
+    "line_order": {
+        "bfzym3u8": 10,
+        "xiguam3u8": 20,
+        "dyttm3u8": 30,
+        "360zy": 40
+    },
+    "announcement": "",
+    "boot_logo": "",
+    "notice_enabled": "1",
+    "notice_json": "{\"id\":\"notice_20261114b\",\"title\":\"通知\",\"body\":\"影片如果没有自营线路播放源，请手动点击收录。\",\"type\":\"info\",\"link\":\"\",\"link_text\":\"查看详情\",\"start\":\"\",\"end\":\"\",\"delay_ms\":0,\"once_per_day\":1}",
+    "app_notice_enabled": "0",
+    "app_notice_json": "{\"id\":\"notice_20261114b\",\"title\":\"通知\",\"body\":\"无广告超高清\",\"type\":\"info\",\"link\":\"\",\"link_text\":\"查看详情\",\"start\":\"\",\"end\":\"\",\"delay_ms\":0,\"once_per_day\":1}",
+    "skip_intro": 90,
+    "skip_outro": 90,
+    "cache_ttl": {
+        "home": 300,
+        "list": 600
+    },
+    "updated_at": 1795264662
+}

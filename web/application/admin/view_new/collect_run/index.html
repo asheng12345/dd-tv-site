@@ -1,0 +1,91 @@
+{include file="../../../application/admin/view_new/public/head" /}
+<style>
+.cr-gap { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+.cr-card { flex:1 1 190px; background:#fff; border:1px solid #e6e6e6; border-radius:6px; padding:14px 16px; }
+.cr-card .k { color:#888; font-size:12px; margin-bottom:8px; }
+.cr-card .v { font-size:22px; font-weight:600; color:#222; }
+.cr-card .v small { font-size:12px; font-weight:400; color:#999; margin-left:4px; }
+.cr-tail { background:#1f2430; color:#c8d0dc; font-size:12px; line-height:1.7; padding:10px 12px;
+           border-radius:4px; max-height:220px; overflow:auto; white-space:pre-wrap; }
+</style>
+<div class="page-container p10">
+
+    <blockquote class="layui-elem-quote">
+        采集运行情况（只读）。调度由后台「系统 → 调度任务 → 今日更新采集」控制；本页只展示结果，不触发采集。<br>
+        <span style="color:#999;font-size:12px">「今日新增」按入库时间（vod_time_add）本地零点统计，含后台手动/夜间任务入库；表内「新增」= 各源本轮入库增量之和（四源 + 自营线路 tw）（同期有别的采集在跑也不会串），灰色「站点 +N」是同期 mac_vod 行数差。</span>
+    </blockquote>
+
+    <div class="cr-gap">
+        <div class="cr-card">
+            <div class="k">当前状态</div>
+            <div class="v"><span class="layui-badge {$stateColor}">{$state}</span>
+                {if condition="$queuedAge gt 0"}<small>已排队 {$queuedAge}s</small>{/if}
+            </div>
+        </div>
+        <div class="cr-card">
+            <div class="k">上次执行</div>
+            <div class="v" style="font-size:16px">{$lastTime}<small>{$lastAgo}</small></div>
+        </div>
+        <div class="cr-card">
+            <div class="k">今日新增 / 轮次</div>
+            <div class="v">{$todayAdded}<small>部 / {$todayRuns} 轮</small></div>
+        </div>
+        <div class="cr-card">
+            <div class="k">夜间任务</div>
+            <div class="v" style="font-size:16px">{$nightTime}<small>{$nightAgo}</small></div>
+        </div>
+        <div class="cr-card">
+            <div class="k">站内影片总数</div>
+            <div class="v">{$vodTotal}<small>部</small></div>
+        </div>
+    </div>
+
+    <div class="layui-card">
+        <div class="layui-card-header">最近 10 轮</div>
+        <div class="layui-card-body">
+            <table class="layui-table" lay-size="sm">
+                <thead>
+                <tr>
+                    <th width="170">执行时间</th>
+                    <th width="90">新增</th>
+                    <th width="90">耗时</th>
+                    <th width="80">结果</th>
+                    <th>各源明细（本轮）</th>
+                </tr>
+                </thead>
+                <tbody>
+                {if condition="empty($rows)"}
+                <tr><td colspan="5" style="text-align:center;color:#999">暂无记录，等下一轮采集或到「调度任务」点「测试」</td></tr>
+                {/if}
+                {volist name="rows" id="vo"}
+                <tr>
+                    <td>{$vo.time}</td>
+                    <td><b>{$vo.added}</b> 部
+                        {if condition="$vo.added_db gt $vo.added"}<br><small style="color:#aaa">站点 +{$vo.added_db}</small>{/if}
+                    </td>
+                    <td>{$vo.sec}s</td>
+                    <td>
+                        {if condition="$vo.rc eq 0"}<span class="layui-badge layui-bg-green">成功</span>
+                        {else/}<span class="layui-badge">失败</span>{/if}
+                    </td>
+                    <td style="color:#666">{$vo.src}</td>
+                </tr>
+                {/volist}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {if condition="!empty($tailText)"}
+    <div class="layui-card" style="margin-top:14px">
+        <div class="layui-card-header">最近一轮日志尾部</div>
+        <div class="layui-card-body">
+            <div class="cr-tail">{$tailText}</div>
+        </div>
+    </div>
+    {/if}
+
+</div>
+{include file="../../../application/admin/view_new/public/foot" /}
+</body>
+</html>

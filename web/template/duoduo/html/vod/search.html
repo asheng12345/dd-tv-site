@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+<meta charset="UTF-8">
+<title>搜索{$param.wd} - {$maccms.site_name}</title>
+<meta name="keywords" content="{$param.wd},{$maccms.site_name}" />
+<meta name="description" content="搜索{$param.wd} - {$maccms.site_name}" />
+{include file="public/include"}
+<link href="{$maccms.path_tpl}css/search-ref.css?v=20261102c" rel="stylesheet" />
+</head>
+<body class="dd-body">
+{include file="public/head_1"}
+<div class="dd-wrap">
+
+{if condition="$param.wd eq ''"}
+<div class="dd-empty">请在上方搜索框输入关键词</div>
+{else/}
+<!-- 同名去重：__PAGING__ 与 sr_list 由控制器 searchDedup() 注入 -->
+<div class="dd-sr-wrap">
+
+<div class="dd-sr-count">搜索"<strong>{$param.wd}</strong>"，找到 <strong>{$__PAGING__.record_total}</strong> 部影片</div>
+
+<div class="dd-sr-tip">
+<div>
+<div class="dd-sr-t1">没看到想要的影片时，可以直接试试站外搜索。</div>
+<div class="dd-sr-t2">会从更多来源继续搜索 “{$param.wd}”</div>
+<div class="dd-sr-t3">站外线路高峰期可能卡顿，建议优先观看站内视频。</div>
+</div>
+<a class="dd-sr-outbtn" target="_blank" rel="noopener" href="https://www.baidu.com/s?wd={:urlencode($param.wd)}">站外搜索</a>
+</div>
+
+{if condition="$__PAGING__.record_total eq 0"}
+<div class="dd-sr-empty">没有找到相关影片，换个关键词试试。</div>
+{else/}
+<div class="dd-sr-grid" id="dd-sr-grid">
+{foreach name="sr_list" id="vo"}
+<div class="dd-sr-item">
+<div class="dd-sr-card">
+<div class="dd-sr-tab">{if condition="$vo.type.type_name neq ''"}{$vo.type.type_name}{else/}{$vo.type_id}{/if}</div>
+<a class="dd-sr-posterwrap" href="{:mac_url_vod_play($vo)}?dd_play=1&dd_first=1" title="{$vo.vod_name}">
+<div class="dd-sr-poster">
+<img src="{$vo.vod_pic|mac_url_img}" alt="{$vo.vod_name}" loading="lazy" />
+{if condition="$vo.vod_remarks neq ''"}<div class="dd-sr-rmk">{$vo.vod_remarks}</div>{/if}
+</div>
+</a>
+<div class="dd-sr-info">
+<div class="dd-sr-title"><strong>{$vo.vod_name}</strong></div>
+<div class="dd-sr-meta">{$vo.vod_year} / {$vo.vod_area} / {if condition="$vo.type.type_name neq ''"}{$vo.type.type_name}{else/}{$vo.type_id}{/if}</div>
+<div class="dd-sr-meta">{$vo.vod_actor}</div>
+</div>
+<div class="dd-sr-playrow">
+<a class="dd-sr-play" href="{:mac_url_vod_play($vo)}?dd_play=1&dd_first=1"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>播放</span></a>
+</div>
+</div>
+</div>
+{/foreach}
+</div>
+
+{if condition="$__PAGING__.page_current lt $__PAGING__.page_total"}
+<div class="dd-sr-morewrap">
+<a class="dd-sr-more" id="dd-sr-more" href="{$__PAGING__.page_url|mac_url_page=$__PAGING__.page_next}" data-next="{$__PAGING__.page_url|mac_url_page=$__PAGING__.page_next}">加载更多</a>
+</div>
+{/if}
+{/if}
+
+</div>
+{/if}
+
+</div>
+{include file="public/foot"}
+<script>
+(function(){
+  var btn=document.getElementById('dd-sr-more');
+  if(!btn){ return; }
+  var grid=document.getElementById('dd-sr-grid');
+  var loading=false;
+  btn.addEventListener('click', function(e){
+    e.preventDefault();
+    if(loading){ return; }
+    var next=btn.getAttribute('data-next');
+    if(!next){ return; }
+    loading=true; btn.textContent='加载中…'; btn.classList.add('disabled');
+    fetch(next,{credentials:'same-origin'}).then(function(r){ return r.text(); }).then(function(html){
+      var doc=new DOMParser().parseFromString(html,'text/html');
+      var items=doc.querySelectorAll('#dd-sr-grid .dd-sr-item');
+      var exist={};
+      grid.querySelectorAll('.dd-sr-play').forEach(function(a){ var h=a.getAttribute('href'); if(h){ exist[h]=1; } });
+      var added=0;
+      items.forEach(function(it){
+        var a=it.querySelector('.dd-sr-play');
+        var href=a?a.getAttribute('href'):'';
+        if(href && exist[href]){ return; }
+        grid.appendChild(document.importNode(it,true));
+        if(href){ exist[href]=1; }
+        added++;
+      });
+      var nb=doc.getElementById('dd-sr-more');
+      if(nb && nb.getAttribute('data-next') && added>0){
+        btn.setAttribute('data-next', nb.getAttribute('data-next'));
+        btn.textContent='加载更多'; btn.classList.remove('disabled');
+      }else{
+        btn.parentNode.style.display='none';
+      }
+      loading=false;
+    }).catch(function(){
+      btn.textContent='加载更多'; btn.classList.remove('disabled'); loading=false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

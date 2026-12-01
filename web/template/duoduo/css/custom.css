@@ -1,0 +1,60 @@
+/* ============================================================
+   看了么 · 品牌补丁（custom.css）
+   最后加载，优先级高于 base.css
+   ============================================================ */
+
+/* ---------- 站点 LOGO：图标 + 主标题 + 副标题 ---------- */
+.top-layout h1 a,
+.tops-h a {
+	display: flex !important;
+	align-items: center;
+	gap: 10px;
+	text-decoration: none
+}
+
+.klogo {
+	height: 40px;
+	width: auto;
+	display: block;
+	flex: 0 0 auto
+}
+
+.kbrand {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	line-height: 1.15
+}
+
+.kname {
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	color: #222;
+	font-style: normal;
+	white-space: nowrap
+}
+
+.ksub {
+	font-size: 11px;
+	letter-spacing: .5px;
+	color: #8b8b96;
+	font-style: normal;
+	white-space: nowrap;
+	margin-top: 3px
+}
+
+/* ---------- 移动端：隐藏副标题、缩小 LOGO ---------- */
+@media (max-width: 767px) {
+	.ksub {
+		display: none
+	}
+
+	.klogo {
+		height: 32px
+	}
+
+	.kname {
+		font-size: 18px
+	}
+}

@@ -1,0 +1,136 @@
+{include file="../../../application/admin/view_new/public/head" /}
+<div class="page-container p10">
+
+    <div class="my-toolbar-box">
+        <div class="mb10">
+            <form class="layui-form" method="post" action="{:url('data')}">
+                <div class="layui-input-inline w100">
+                    <select name="status">
+                        <option value="">全部状态</option>
+                        <option value="0" {if condition="$param['status'] eq '0'"}selected {/if}>待处理</option>
+                        <option value="1" {if condition="$param['status'] eq '1'"}selected {/if}>已处理</option>
+                    </select>
+                </div>
+                <div class="layui-input-inline w100">
+                    <select name="type">
+                        <option value="">全部类型</option>
+                        <option value="bug" {if condition="$param['type'] eq 'bug'"}selected {/if}>打不开/报错</option>
+                        <option value="play" {if condition="$param['type'] eq 'play'"}selected {/if}>播放异常</option>
+                        <option value="content" {if condition="$param['type'] eq 'content'"}selected {/if}>内容错误</option>
+                        <option value="feature" {if condition="$param['type'] eq 'feature'"}selected {/if}>功能建议</option>
+                        <option value="wish" {if condition="$param['type'] eq 'wish'"}selected {/if}>求更新催更</option>
+                        <option value="other" {if condition="$param['type'] eq 'other'"}selected {/if}>其他</option>
+                    </select>
+                </div>
+                <div class="layui-input-inline" style="width:135px">
+                    <input type="date" autocomplete="off" placeholder="开始日期" class="layui-input" name="stime" value="{$param['stime']|default=''}">
+                </div>
+                <div class="layui-input-inline" style="width:135px">
+                    <input type="date" autocomplete="off" placeholder="结束日期" class="layui-input" name="etime" value="{$param['etime']|default=''}">
+                </div>
+                <div class="layui-input-inline">
+                    <input type="text" autocomplete="off" placeholder="内容 / 影片 / 联系方式" class="layui-input" name="wd" value="{$param['wd']|default=''|mac_filter_xss}">
+                </div>
+                <button class="layui-btn mgl-20 j-search">{:lang('btn_search')}</button>
+            </form>
+        </div>
+
+        <div class="flex gap-5 overflow-x-auto overflow-y-hidden">
+            <a data-href="{:url('del')}" class="layui-btn layui-btn-primary j-page-btns confirm"><i class="layui-icon">&#xe640;</i>{:lang('del')}</a>
+            <a href="{:url('export')}?status={$param['status']|default=''}&type={$param['type']|default=''}&wd={$param['wd']|default=''}" class="layui-btn layui-btn-primary"><i class="layui-icon">&#xe67c;</i>导出 CSV</a>
+            <a data-href="{:url('del')}?all=1" class="layui-btn layui-btn-primary j-ajax" confirm="确定清空全部反馈？不可恢复">清空</a>
+        </div>
+    </div>
+
+    <form class="layui-form" method="post" id="pageListForm">
+        <table class="layui-table" lay-size="sm">
+            <thead>
+            <tr>
+                <th width="25"><input type="checkbox" lay-skin="primary" lay-filter="allChoose"></th>
+                <th width="55">{:lang('id')}</th>
+                <th width="105">类型</th>
+                <th>反馈内容</th>
+                <th width="130">联系方式</th>
+                <th width="160">相关影片</th>
+                <th width="100">用户 / IP</th>
+                <th width="120">时间</th>
+                <th width="75">{:lang('status')}</th>
+                <th width="110">{:lang('opt')}</th>
+            </tr>
+            </thead>
+
+            {volist name="list" id="vo"}
+            <tr>
+                <td><input type="checkbox" name="ids[]" value="{$vo.feedback_id}" class="layui-checkbox checkbox-ids" lay-skin="primary"></td>
+                <td>{$vo.feedback_id}</td>
+                <td>
+                    {if condition="$vo.feedback_type eq 'bug'"}<span class="layui-badge layui-bg-red">打不开/报错</span>
+                    {elseif condition="$vo.feedback_type eq 'play'"}<span class="layui-badge layui-bg-orange">播放异常</span>
+                    {elseif condition="$vo.feedback_type eq 'content'"}<span class="layui-badge layui-bg-blue">内容错误</span>
+                    {elseif condition="$vo.feedback_type eq 'feature'"}<span class="layui-badge layui-bg-green">功能建议</span>
+                    {elseif condition="$vo.feedback_type eq 'wish'"}<span class="layui-badge" style="background:#e8c37a;color:#2a1f0d">求更新</span>
+                    {else}<span class="layui-badge layui-bg-gray">其他</span>{/if}
+                </td>
+                <td>
+                    <div style="max-width:520px;word-break:break-all">{$vo.feedback_content|htmlspecialchars}</div>
+                    {if condition="$vo.feedback_reply neq ''"}
+                    <div class="c-green f-12 mt5">回复：{$vo.feedback_reply|htmlspecialchars}</div>
+                    {/if}
+                </td>
+                <td class="f-12">{$vo.feedback_contact|htmlspecialchars}</td>
+                <td class="f-12">
+                    {if condition="$vo.feedback_vod_name neq ''"}
+                    <a href="/index.php/vod/play/id/{$vo.feedback_vod_id}.html" target="_blank" class="layui-badge-rim">{$vo.feedback_vod_name|htmlspecialchars}</a>
+                    {if condition="$vo.feedback_ep neq ''"}<div class="c-999 mt5">{$vo.feedback_ep|htmlspecialchars}</div>{/if}
+                    {else}
+                    <span class="c-999">—</span>
+                    {/if}
+                </td>
+                <td class="f-12">
+                    <div>{$vo.feedback_user_name|htmlspecialchars}</div>
+                    <div class="c-999">{$vo.ip_text}</div>
+                </td>
+                <td class="f-12">{$vo.time_text}</td>
+                <td>
+                    {if condition="$vo.feedback_status eq 1"}
+                    <span class="layui-badge layui-bg-green">已处理</span>
+                    {else}
+                    <span class="layui-badge">待处理</span>
+                    {/if}
+                </td>
+                <td>
+                    <a class="layui-badge-rim j-iframe" data-href="{:url('info?feedback_id='.$vo['feedback_id'])}" data-width="820" data-height="600" href="javascript:;" title="处理">处理</a>
+                    <a class="layui-badge-rim j-tr-del" data-href="{:url('del?ids='.$vo['feedback_id'])}" href="javascript:;" title="删除">删除</a>
+                </td>
+            </tr>
+            {/volist}
+        </table>
+        {empty name="list"}
+        <div class="p20 c-999 center">暂无反馈</div>
+        {/empty}
+        <div id="pages" class="center"></div>
+    </form>
+</div>
+
+{include file="../../../application/admin/view_new/public/foot" /}
+
+<script type="text/javascript">
+    var curUrl="{:url('feedback/data',$param)}";
+    layui.use(['laypage', 'layer', 'form'], function () {
+        var laypage = layui.laypage, layer = layui.layer, form = layui.form;
+        laypage.render({
+            elem: 'pages',
+            count: {$total},
+            limit: {$limit},
+            curr: {$page},
+            layout: ['count', 'prev', 'page', 'next', 'limit', 'skip'],
+            jump: function (obj, first) {
+                if (!first) {
+                    location.href = curUrl.replace('%7Bpage%7D', obj.curr).replace('%7Blimit%7D', obj.limit);
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

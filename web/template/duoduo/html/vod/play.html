@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html>
+<head><script>
+(function () {
+  var DD_FIRST = {:array_key_first($obj['vod_play_list'])};
+  var DD_CUR = {$param.sid};
+  if (!DD_FIRST || DD_CUR == DD_FIRST) { return; }
+  if (!/[?&]dd_first=1/.test(location.search)) { return; }
+  var u = "{:mac_url_vod_play($obj,array('sid'=>array_key_first($obj['vod_play_list']),'nid'=>$param['nid']))}";
+  location.replace(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'dd_play=1&dd_first=1');
+})();
+</script>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>{$obj.vod_name}{if condition="$obj.vod_year neq ''"}（{$obj.vod_year}）{/if}{if condition="$param.nid gt 1"} 第{$param.nid}集{/if} - {$obj.type.type_name}在线观看 - {$maccms.site_name}</title>
+<meta name="keywords" content="{$obj.vod_name},{$obj.vod_name}在线观看,{$obj.vod_name}全集,{$obj.vod_name}免费观看,{if condition="$obj.vod_actor neq ''"}{$obj.vod_actor},{/if}{$obj.type.type_name},{$maccms.site_name}" />
+<meta name="description" content="{$obj.vod_name}{if condition="$obj.vod_year neq ''"}（{$obj.vod_year}）{/if}是一部{if condition="$obj.vod_area neq ''"}{$obj.vod_area}{/if}{$obj.type.type_name}{if condition="$obj.vod_director neq ''"}，由{$obj.vod_director}执导{/if}{if condition="$obj.vod_actor neq ''"}，{$obj.vod_actor}主演{/if}。{$obj.vod_blurb} {$maccms.site_name}免费在线观看{$obj.vod_name}全集。" />
+<link rel="canonical" href="//{$maccms.site_url}{:mac_url_vod_play($obj,array('sid'=>$param['sid'],'nid'=>$param['nid']))}" />
+<meta property="og:type" content="video.episode" />
+<meta property="og:title" content="{$obj.vod_name}{if condition="$obj.vod_year neq ''"}（{$obj.vod_year}）{/if} 在线观看 - {$maccms.site_name}" />
+<meta property="og:description" content="{$obj.vod_blurb}" />
+<meta property="og:image" content="{$obj.vod_pic}" />
+<meta property="og:url" content="//{$maccms.site_url}{:mac_url_vod_play($obj,array('sid'=>$param['sid'],'nid'=>$param['nid']))}" />
+<meta property="og:site_name" content="{$maccms.site_name}" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": {$obj.vod_name|json_encode},
+  "description": {$obj.vod_blurb|json_encode},
+  "thumbnailUrl": {$obj.vod_pic|json_encode},
+  "uploadDate": "{$obj.vod_time|date='Y-m-d'}",
+  "embedUrl": "//{$maccms.site_url}{:mac_url_vod_play($obj,array('sid'=>$param['sid'],'nid'=>$param['nid']))}",
+  "publisher": {"@type": "Organization", "name": {$maccms.site_name|json_encode}}
+}
+</script>
+{include file="public/include"}
+<link href="{$maccms.path_tpl}css/play-ref.css?v=20261121c" rel="stylesheet" />
+</head>
+<body class="dd-body">
+<style>
+/* 夸克清爽/阅读模式：提示条默认显示，下方脚本在正常模式把它隐藏；本站外链 CSS 被剥离时自动显现 */
+.dd-quark-probe{position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden}
+</style>
+<article class="dd-quark-tip" id="dd-quark-tip" style="box-sizing:border-box;margin:12px 16px;padding:14px 16px;background:#fff8e6;border:1px solid #f0c36d;border-radius:10px;color:#4a3a10;font:14px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+<h2 style="font-weight:700;font-size:16px;line-height:1.5;margin:0 0 8px">当前处于浏览器「清爽 / 阅读模式」，视频和选集无法正常显示</h2>
+<p style="margin:0 0 8px">这个模式会把网页的视频播放器和脚本全部去掉，只保留文字，所以画面只有一块黑色，选集也点不动。观看中页面反复自动刷新、自动换源，也是这个模式引起的。</p>
+<p style="margin:0 0 8px"><strong>关闭方法：</strong>夸克底部工具栏点「退出」；或点地址栏右侧的「Aa / 排版」图标，关闭「智能排版」；或点右上角菜单 → 用系统浏览器打开本站。关闭后刷新本页即可正常播放。</p>
+<p style="margin:0"><a href="javascript:;" onclick="prompt('复制网址',location.href)" style="display:inline-block;padding:8px 14px;background:#f0c36d;color:#4a3a10;border-radius:6px;text-decoration:none;font-weight:700">复制本站网址（换浏览器打开）</a></p>
+</article>
+<div class="dd-quark-probe" id="dd-quark-probe"></div>
+<script>(function(){var t=document.getElementById('dd-quark-tip'),p=document.getElementById('dd-quark-probe');if(!t)return;var ok=false;try{var ls=document.querySelectorAll('link[rel=stylesheet][href*="duoduo.css"]');for(var i=0;i<ls.length;i++){var s=ls[i].sheet;if(s&&s.cssRules&&s.cssRules.length>20){ok=true;break;}}}catch(e){}var w=p?parseInt(getComputedStyle(p).width,10):999;if(ok&&w<=2){t.style.display='none';}else{window.__ddLite=1;t.style.setProperty('display','block','important');}})();</script>
+{include file="public/head_1"}
+<div class="dd-wrap">
+
+<div class="dd-plwrap">
+<div class="dd-playerbox">
+<div id="dd-dplayer"></div>
+{$player_data}
+</div>
+<script src="/static/js/hls.min.js"></script>
+<script src="{$maccms.path_tpl}js/artplayer.js"></script>
+<script src="{$maccms.path_tpl}js/artplayer-plugin-danmuku.js"></script>
+<style>
+.dd-playerbox #dd-dplayer{position:absolute;inset:0;z-index:1}
+.dd-playerbox #dd-dplayer .art-video-player{width:100%!important;height:100%!important;background:#000}
+.dd-playerbox .art-video{width:100%!important;height:100%!important;object-fit:contain}
+</style>
+<script src="/static/js/host_health.js?v=1"></script>
+  <script src="{$maccms.path_tpl}js/ddplayer.js?v=20261114b"></script>
+
+<div class="dd-pl-mask" id="dd-pl-mask">
+  <div class="dd-plm-brand"><b>{$maccms.site_name}</b><span class="dd-plm-url">永久网址 <em id="dd-plm-host"></em></span></div>
+  <div class="dd-plm-title" id="dd-plm-title">正在加载…</div>
+  <div class="dd-plm-cover">请选择集数开始播放</div>
+  <div class="dd-plm-spin"></div>
+  <div class="dd-plm-tip" id="dd-plm-tip">正在加载…</div>
+  <div class="dd-plm-fail">
+    <p>当前线路加载失败<br><span style="opacity:.65;font-size:12px">已停止自动切换线路，可点下方按钮手动更换</span></p>
+    <a href="javascript:;" class="dd-plm-btn" id="dd-plm-chsrc">更换播放源</a>
+  </div>
+</div>
+</div>
+
+<div class="dd-playbar">
+<div class="dd-pttl"><i></i>{$obj.vod_name} <span class="dd-pyr">/ {$obj.vod_year} / {$obj.vod_area}</span></div>
+<div class="dd-ptools">
+<span class="dd-pintro" id="dd-intro-tg">简介 <i>▾</i></span>
+</div>
+</div>
+<div class="dd-introbox" id="dd-introbox" style="display:none">{if condition="$obj.vod_content neq ''"}{$obj.vod_content}{else/}{$obj.vod_blurb}{/if}</div>
+
+<div class="dd-ephead">
+<div class="dd-epl">选集播放 <span class="dd-epsort" id="dd-epsort">升序 ↑</span></div>
+<div class="dd-epr">
+<a class="dd-ep-tool dd-ep-report" href="javascript:;" data-id="{$obj.vod_id}" data-name="{$obj.vod_name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.6v.01"/></svg><span>报错</span></a>
+<a class="dd-ep-tool dd-ep-share" href="javascript:;" id="dd-share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-3.9"/><path d="M8.6 13.3l6.8 3.9"/></svg><span>分享</span></a>
+<!-- DD_COLLECT_BTN_BEGIN -->
+<a class="dd-ep-tool dd-ep-collect" href="javascript:;" id="dd-collect" title="把本站已有线路收录到这部影片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>收录</span></a>
+<!-- DD_COLLECT_BTN_END -->
+
+<div class="dd-source">
+<span class="dd-srcbtn">
+<b class="dd-srcname">{maccms:foreach name="obj.vod_play_list" id="vo" by="num"}{if condition="$param.sid eq $key"}{$vo.player_info.show}{/if}{/maccms:foreach}</b>
+<svg class="dd-src-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>
+<span class="dd-src-dot"></span>
+</span>
+<span class="dd-src-hand"><svg class="dd-hand-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path fill="#faefde" d="M29,19.35V5a4,4,0,0,0-4-4h0a4,4,0,0,0-4,4l-.07,25.52-7-4.95a4,4,0,0,0-6.24,4l.25,1.38,15,20h32L53.92,31c0-4.36-1.37-8.13-4.91-9.47-.63-.24-2.24,2.57-3,2.49l-2.34-3.28-2.76-.26L38,23l-2.3-3Z"></path><path fill="#fff7f0" d="M48.91,22,46,24l-1.86-2.61L41.46,21,38,23l-1.75-2.68-7.25-1v6L44.91,27a10,10,0,0,1,9,10V33C53.92,27.84,54,22.54,48.91,22Z"></path><path fill="#efd8be" d="M22.92,44.44v5.49l-15-20h0a1.51,1.51,0,0,1,2.64-1L21.92,41.79A4,4,0,0,1,22.92,44.44Z"></path><path fill="#6e91ce" d="M32.92,36.92h6a4,4,0,0,1,4,4v30a4,4,0,0,1-4,4h-6a0,0,0,0,1,0,0v-38A0,0,0,0,1,32.92,36.92Z" transform="rotate(-90 37.925 55.925)"></path><rect width="5" height="38" x="35.42" y="39.42" fill="#80a6dd" rx="2.5" ry="2.5" transform="rotate(-90 37.925 58.425)"></rect><path fill="#8d6c9f" d="M22.92 53.92a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2A1 1 0 0 0 22.92 53.92zM27.92 53.92a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2A1 1 0 0 0 27.92 53.92zM32.92 53.92a1 1 0 0 0-1 1v2a1 1 0 1 0 2 0v-2A1 1 0 0 0 32.92 53.92zM37.92 53.92a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2A1 1 0 0 0 37.92 53.92zM42.92 53.92a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2A1 1 0 0 0 42.92 53.92zM47.92 53.92a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2A1 1 0 0 0 47.92 53.92zM52.92 53.92a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2A1 1 0 0 0 52.92 53.92zM41.72 20h0z"></path><path fill="#8d6c9f" d="M55.92,51l-.14-1c0-.61.07-1.23.07-1.78,0-.32,0-.63,0-.9l-1.62-22a4.61,4.61,0,0,0-7.86-3l-.24.26a4.74,4.74,0,0,0-7.75-1A5.31,5.31,0,0,0,30,19.19V5A5,5,0,0,0,20,5l-.06,21.9s0,0,0,0v1.17l-6-3.86a5.19,5.19,0,0,0-8,4.37,2,2,0,0,0,.38,1.18L21.2,50.25a5,5,0,0,0-3.27,4.67v5a2,2,0,0,0,2,2h36a2,2,0,0,0,2-2v-5A5,5,0,0,0,55.92,51ZM7.92,28.6a3.19,3.19,0,0,1,4.92-2.68l7.08,4.55v2.45a1,1,0,0,0,2,0v-3L22,5a3,3,0,0,1,6,0V25a1,1,0,0,0,1,1h.08a1,1,0,0,0,.18-.05l.15,0a1,1,0,0,0,.19-.13l.11-.09a1,1,0,0,0,.14-.2,1,1,0,0,0,.07-.11A1,1,0,0,0,30,25V23.33a3.33,3.33,0,0,1,6.62-.55l.4,2.38A1,1,0,0,0,39,25a2.85,2.85,0,0,1,5.66-.59L45,26.2a1,1,0,0,0,2-.2v-.39h0a2.61,2.61,0,0,1,5.21-.16l1.63,22A18.7,18.7,0,0,1,53.78,50l-30.35-.08Zm48,31.33h-36v-5a3,3,0,0,1,3-3h30a3,3,0,0,1,.56.06v0h.09a3,3,0,0,1,2.35,2.92Z"></path></svg></span>
+<div class="dd-srclist">
+<div class="dd-srclist-grid">
+{maccms:foreach name="obj.vod_play_list" id="vo" by="num"}
+<a class="dd-srcitem {if condition="$param.sid eq $key"}on{/if}" data-from="{$vo.from}" data-sid="{$key}" data-name="{$vo.player_info.show}" data-ps="{$vo.player_info.ps}" data-parse="{$vo.player_info.parse}"><span class="dd-src-nm">{$vo.player_info.show}</span><small class="dd-src-num">{:count($vo['urls'])}</small></a>
+{/maccms:foreach}
+</div>
+</div>
+</div>
+</div>
+</div>
+{maccms:foreach name="obj.vod_play_list" id="vo" by="num"}
+<div class="dd-epgrid" id="pl-{$vo.from}" style="{if condition="$param.sid eq $key"}display:grid{else/}display:none{/if}">
+{maccms:foreach name="vo.urls" id="vo2" key="key2"}
+<a class="dd-epbtn {if condition="$param.sid eq $vo.sid && $param.nid eq $vo2.nid"}cur{/if}" data-url="{$vo2.url}" href="{:mac_url_vod_play($obj,['sid'=>$vo.sid,'nid'=>$vo2.nid])}">{$vo2.name}</a>
+{/maccms:foreach}
+</div>
+{/maccms:foreach}
+
+<div class="dd-sec">
+<div class="dd-sechead"><h2><i></i>相关推荐</h2></div>
+<div class="dd-grid">
+{maccms:vod num="12" type="current" order="desc" by="hits"}
+<a class="dd-card" href="{:mac_url_vod_play($vo)}?dd_play=1&dd_first=1" title="{$vo.vod_name}">
+<div class="dd-poster"><img src="{$vo.vod_pic|mac_url_img}" alt="{$vo.vod_name}" loading="lazy" />{if condition="$vo.vod_remarks neq ''"}<div class="dd-st">{$vo.vod_remarks}</div>{/if}<div class="dd-play">▶</div></div>
+<div class="dd-name">{$vo.vod_name}</div>
+</a>
+{/maccms:vod}
+</div>
+</div>
+
+</div>
+<span style="display:none" class="mac_history_set" data-name="[{$obj.type.type_name}]{$obj.vod_name}" data-pic="{$obj.vod_pic|mac_url_img}"></span>
+{include file="public/foot"}
+<script>
+$(function(){
+  /* ===== 换集 / 换源：整页不跳转，局部重播 + 地址栏更新 ===== */
+  function normHref(h){
+    if(!h) return '';
+    h = String(h).split('#')[0];
+    h = h.replace(/([?&])dd_play=1(&|$)/, '$1').replace(/[?&]$/,'').replace(/\?$/,'');
+    return h;
+  }
+  function ddParseSN(url){
+    var m = String(url||'').match(/sid\/(\d+)\/nid\/(\d+)/);
+    if(m) return { sid:m[1], nid:m[2] };
+    var s = String(url||'').match(/sid\/(\d+)/);
+    return { sid: s? s[1]:null, nid:null };
+  }
+  function ddExtractPlayer(html){
+    var m = html.match(/var\s+player_aaaa\s*=\s*(\{[\s\S]*?\})\s*;/);
+    if(!m) return null;
+    try { return (new Function('return ' + m[1]))(); } catch(e){ return null; }
+  }
+  function ddRefreshBars(){
+    $('.dd-epbtn.cur').each(function(){
+      if($(this).find('.dd-ep-bars').length){ return; }
+      var box=$('<div class="dd-ep-bars"></div>');
+      var CFG=[[0,0.3,0.8],[6,0.1,0.8],[12,0.2,0.6],[18,0.3,1.0]];
+      for(var i=0;i<CFG.length;i++){ $('<i></i>').css({'left':CFG[i][0]+'px','animation-delay':CFG[i][1]+'s','animation-duration':CFG[i][2]+'s'}).appendTo(box); }
+      $(this).append(box);
+    });
+  }
+  function ddStrip(u){ return String(u||'').replace(/([?&])dd_play=1(&|$)/,'$1').replace(/[?&]$/,''); }
+  function ddUpdateUI(url){
+    var info = ddParseSN(url);
+    var target = normHref(ddStrip(url));
+    $('.dd-epbtn').removeClass('cur').find('.dd-ep-bars').remove();
+    $('.dd-epbtn').each(function(){
+      if(normHref(ddStrip(this.getAttribute('href'))) === target){ $(this).addClass('cur'); return false; }
+    });
+    if(info.sid){
+      $('.dd-srcitem').removeClass('on');
+      $('.dd-srcitem').filter(function(){ return $(this).attr('data-sid') === info.sid; }).addClass('on');
+      var sn = $('.dd-srcitem.on').attr('data-name'); if(sn){ $('.dd-srcname').text(sn); $('#dd-plm-title').text(sn); }
+    }
+    ddRefreshBars();
+  }
+  function ddWaitHideMask(){
+    var mask=document.getElementById('dd-pl-mask'); if(!mask) return;
+    var box=document.getElementById('dd-dplayer');
+    var t=setInterval(function(){
+      var v=box?box.querySelector('video'):null;
+      var ifr=box?box.querySelector('iframe'):null;
+      if((v && v.readyState>=3) || ifr){ clearInterval(t); mask.classList.add('hide'); }
+    }, 300);
+    setTimeout(function(){ clearInterval(t); mask.classList.add('hide'); }, 30000);
+  }
+  function ddReload(url){ if(window.__ddLite){ try{ var _m=document.getElementById('dd-pl-mask'); if(_m){ _m.classList.add('hide'); } }catch(e){} return; } try{ sessionStorage.setItem('dd_sy', String(window.scrollY||0)); }catch(e){} window.location.href = url; }
+  try{ if('scrollRestoration' in history){ history.scrollRestoration='manual'; } }catch(e){}
+  (function(){ try{ var sy=sessionStorage.getItem('dd_sy'); if(sy!==null){ sessionStorage.removeItem('dd_sy'); var y=parseInt(sy,10); if(!isNaN(y)&&y>0){ window.addEventListener('load', function(){ setTimeout(function(){ window.scrollTo(0,y); }, 60); }); } } }catch(e){} })();
+  function ddSwitchTo(url, el, opts){
+    opts = opts || {};
+    url = ddPlay(url);
+    if(normHref(url) === normHref(location.pathname + location.search)){
+      ddUpdateUI(url); return;
+    }
+    if(!opts.skipPush){
+      try { history.pushState({ ddEps:true }, '', url); } catch(e){}
+    }
+    var mask=document.getElementById('dd-pl-mask');
+    if(mask){ mask.classList.remove('cover','hide'); var tip=document.getElementById('dd-plm-tip'); if(tip) tip.textContent='正在切换…'; var sp=mask.querySelector('.dd-plm-spin'); if(sp) sp.style.display='block'; }
+    fetch(url, { credentials:'same-origin' })
+      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.text(); })
+      .then(function(html){
+        var pa = ddExtractPlayer(html);
+        if(!pa){ ddReload(url); return; }
+        ddUpdateUI(url);
+        if(window.__ddReplay){ window.__ddReplay(pa); ddWaitHideMask(); }
+        else { ddReload(url); }
+      })
+      .catch(function(){ ddReload(url); });
+  }
+  window.addEventListener('popstate', function(){
+    if(/[?&]dd_play=1/.test(location.search)){
+      ddSwitchTo(location.pathname + location.search, null, { skipPush:true });
+    }
+  });
+  // 进入播放页默认"点集数才播"（封面态）；URL 带 dd_play=1 才自动播放
+  var DD_AUTOPLAY = /[?&]dd_play=1/.test(location.search);
+  function ddPlay(u){ if(!u){ return u; } if(/[?&]dd_play=1/.test(u)){ return u; } return u + (u.indexOf('?')>=0?'&':'?') + 'dd_play=1'; }
+  /* 按指定线路重算「上一集/下一集」：取该线路内与当前集序号对应的那一集的相邻集。
+     换源 / 手切线路后调用，保证 next/prev 永远指向当前线路（2026-11-11 修复）。 */
+  function ddSyncNavToLine(from){
+    try{
+      if(!window.__ddSetNav){ return; }
+      var grid = document.getElementById('pl-' + from);
+      if(!grid){ return; }
+      var eps = grid.querySelectorAll('.dd-epbtn[data-url]');
+      if(!eps.length){ window.__ddSetNav('', ''); return; }
+      // 目标集序号：优先当前播放集，其次第一集
+      var want = 1;
+      var cur = document.querySelector('.dd-epbtn.cur');
+      if(cur){
+        var cm = (cur.getAttribute('href')||'').match(/\/nid\/(\d+)/);
+        if(cm){ want = cm[1]; }
+      }
+      var idx = -1;
+      for(var i=0;i<eps.length;i++){
+        var hm = (eps[i].getAttribute('href')||'').match(/\/nid\/(\d+)/);
+        if(hm && hm[1]===want){ idx=i; break; }
+      }
+      if(idx<0){ idx=0; }
+      var next='', prev='';
+      if(idx+1<eps.length){ next=eps[idx+1].getAttribute('href')||''; }
+      if(idx>0){ prev=eps[idx-1].getAttribute('href')||''; }
+      window.__ddSetNav(next, prev);
+    }catch(e){}
+  }
+  // 兜底：当前 sid 取不到播放地址（该线路被禁用 / 空源）时，自动切到第一条有效线路
+  (function(){
+    try{
+      if(!DD_AUTOPLAY){ return; }              // 封面态：不自动跳集
+      if(window.__ddLite){ return; }            // 清爽模式：禁止任何自动换源跳转
+      var pa = (typeof player_aaaa !== 'undefined' && player_aaaa) ? player_aaaa : null;
+      if(pa && pa.url){ return; }              // 有地址，正常播放
+      var first = $('.dd-srcitem').first();
+      if(!first.length){ return; }             // 一条线路都没有
+      var key = 'dd_autosrc_' + (pa && pa.id ? pa.id : '0');
+      if(sessionStorage.getItem(key)){ return; } // 已尝试过一次，避免死循环
+      sessionStorage.setItem(key,'1');
+      var t = $('#pl-' + first.attr('data-from')).find('.dd-epbtn').first();
+      var href = t.length ? t.attr('href') : '';
+      if(href && href.indexOf('javascript') !== 0 && href !== (location.pathname + location.search)){
+        location.replace(ddPlay(href));
+      }
+    }catch(e){}
+  })();
+  // 记录观看历史（本地 localStorage，含 当前集 + 观看进度）
+  try{
+    var _id='{$obj.vod_id}', _dn='{$obj.vod_name}', _dp='{$obj.vod_pic|mac_url_img}', _dl=ddPlay(location.pathname+location.search);
+    var _ep=''; try{ var _c=$('.dd-epbtn.cur').first(); if(_c.length){ _ep=_c.text().trim(); } }catch(e){}
+    var _a=JSON.parse(localStorage.getItem('dd_play_hist')||'[]'); if(!(_a instanceof Array)){_a=[];}
+    _a=_a.filter(function(x){ return (x.id&&_id)? String(x.id)!==String(_id) : x.name!==_dn; });
+    _a.unshift({id:_id,name:_dn,pic:_dp,ep:_ep,link:_dl+'#ddt=0',t:0,d:0,prog:0,ts:Date.now()});
+    _a=_a.slice(0,12);
+    localStorage.setItem('dd_play_hist', JSON.stringify(_a));
+  }catch(e){}
+  // 线路下拉：点一下展开
+  $('.dd-srcbtn').on('click',function(e){
+    e.stopPropagation();
+    $(this).closest('.dd-source').toggleClass('open');
+  });
+  $(document).on('click',function(){ $('.dd-source').removeClass('open'); });
+  // 选择线路 -> 切换对应选集
+  $('.dd-srcitem').on('click',function(e){
+    e.stopPropagation();
+    var f=$(this).attr('data-from'), n=$(this).attr('data-name'), sid=$(this).attr('data-sid');
+    $('.dd-srcitem').removeClass('on'); $(this).addClass('on');
+    $('.dd-srcname').text(n);
+    $('#dd-plm-title').text(n);
+    var _eh=document.querySelector('.dd-ephead'), _t0=_eh?_eh.getBoundingClientRect().top:0;
+    $('.dd-epgrid').hide(); $('#pl-'+f).css('display','grid');
+    if(_eh){ var _t1=_eh.getBoundingClientRect().top; if(_t1!==_t0){ window.scrollBy(0, _t1-_t0); } }
+    $(this).closest('.dd-source').removeClass('open');
+    // 切换线路：只切换该线路的选集网格，【完全不打断当前播放】（正在播的继续播）；点具体集数才切播
+    // 但「上一集/下一集」必须跟着新线路走，否则点下一集会跳回旧线路（2026-11-11 修复）
+    ddSyncNavToLine(f);
+  });
+
+  // 换集：恢复原行为（整页跳转，滚动条回到顶部并自动续播）
+  $(document).on('click','a.dd-epbtn',function(e){
+    var h=$(this).attr('href');
+    if(!h || h.indexOf('javascript')===0){ return; }
+    e.preventDefault();
+    window.location.href = ddPlay(h);
+  });
+
+  // 简介展开
+  $('#dd-intro-tg').on('click', function(){
+    $('#dd-introbox').slideToggle(160);
+    $(this).toggleClass('open');
+  });
+  // 分享（复制链接）
+  $('#dd-share').on('click', function(){
+    var u = location.href;
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u); } }catch(e){}
+    alert('链接已复制：\n' + u);
+  });
+
+  // 选集排序：升序 / 降序 切换
+  (function(){
+    var sortEl=$('.dd-epsort'); if(!sortEl.length){ return; }
+    // 记录初始顺序（每条线路一个网格）
+    var origin={};
+    $('.dd-epgrid').each(function(){ origin[this.id]=$(this).children('.dd-epbtn').get(); });
+    var asc=true;
+    sortEl.on('click',function(){
+      asc=!asc;
+      $(this).text(asc?'升序 ↑':'降序 ↓');
+      $('.dd-epgrid').each(function(){
+        var g=$(this), arr=origin[this.id]||[];
+        if(!asc){ arr=arr.slice().reverse(); }
+        g.empty();
+        $.each(arr,function(i,el){ g.append(el); });
+      });
+    });
+  })();
+
+  // 当前集：注入 4 根跳动音柱（对齐参考站）
+  (function(){
+    var CFG=[[0,0.3,0.8],[6,0.1,0.8],[12,0.2,0.6],[18,0.3,1.0]];
+    $('.dd-epbtn.cur').each(function(){
+      if($(this).find('.dd-ep-bars').length){ return; }
+      var box=$('<div class="dd-ep-bars"></div>');
+      for(var i=0;i<CFG.length;i++){
+        $('<i></i>').css({'left':CFG[i][0]+'px','animation-delay':CFG[i][1]+'s','animation-duration':CFG[i][2]+'s'}).appendTo(box);
+      }
+      $(this).append(box);
+    });
+  })();
+
+  // 换源提示手指：只在首次出现，点一下（任意处）即永久隐藏
+  (function(){
+    var KEY='dd_src_hand_once_v1';
+    var hand=document.querySelector('.dd-src-hand');
+    if(!hand){ return; }
+    var done=false;
+    function hide(){
+      if(done){ return; } done=true;
+      try{ localStorage.setItem(KEY,'1'); }catch(e){}
+      hand.style.transition='opacity .18s';
+      hand.style.opacity='0';
+      setTimeout(function(){ hand.style.display='none'; },200);
+    }
+    try{ if(localStorage.getItem(KEY)){ hand.style.display='none'; return; } }catch(e){}
+    document.addEventListener('click', hide, true);
+  })();
+
+  // ===== 播放页：加载遮罩 / 失败提示 / 更换播放源 =====
+  (function(){
+    var mask=document.getElementById('dd-pl-mask'); if(!mask){ return; }
+    var box=document.querySelector('.dd-playerbox');
+    var titleEl=document.getElementById('dd-plm-title');
+    var tipEl=document.getElementById('dd-plm-tip');
+    var hostEl=document.getElementById('dd-plm-host');
+    if(hostEl){ hostEl.textContent=location.host; }
+    var DD_VOD_ID='{$obj.vod_id}';
+    var DD_AUTOSRC_KEY='dd_autosrc_'+DD_VOD_ID;
+    // 各播放源域名健康分（由服务器定时探测写入 window.__hostHealth）
+    function hostScore(u){
+      try{
+        var parts=String(u||'').split('/');
+        var h=(parts[2]||'').toLowerCase();
+        var H=window.__hostHealth||{};
+        return (h && typeof H[h]==='number')? H[h] : 50;
+      }catch(e){ return 50; }
+    }
+    function dd_tried_sources(){ try{ var s=sessionStorage.getItem(DD_AUTOSRC_KEY); return s?JSON.parse(s):[]; }catch(e){ return []; } }
+    function dd_clear_tried(){ try{ sessionStorage.removeItem(DD_AUTOSRC_KEY); }catch(e){} }
+    function dd_mark_tried(f){ try{ var a=dd_tried_sources(); if(f && a.indexOf(f)<0){ a.push(f); } sessionStorage.setItem(DD_AUTOSRC_KEY, JSON.stringify(a)); }catch(e){} }
+    function dd_next_source_url(){
+      var items=$('.dd-srcitem');
+      if(items.length<2){ return null; }
+      var cur=items.filter('.on');
+      var ci=cur.length? items.index(cur.first()):0;
+      var tried=dd_tried_sources();
+      var cands=[];
+      for(var k=1;k<items.length;k++){
+        var idx=(ci+k)%items.length;
+        var f=$(items[idx]).attr('data-from');
+        if(tried.indexOf(f)>=0){ continue; }
+        if(/^guancai|^p_/.test(f)){ continue; }   // 官采/解析 iframe 源（guancai / guancai2.. 及 p_ 前缀），无法检测内部播放成败，不进自动换源循环（手动可选）
+        var grp=$('#pl-'+f);
+        var t=grp.find('.dd-epbtn.cur');
+        if(!t.length){ t=grp.find('.dd-epbtn').first(); }
+        var url=(t.length && t.attr('data-url'))? t.attr('data-url'):'';
+        if(!url){ continue; }
+        cands.push({from:f, url:url, isParse:($(items[idx]).attr('data-ps')==='1'), score:hostScore(url)});
+      }
+      if(!cands.length){ return null; }
+      cands.sort(function(a,b){ return b.score-a.score; });
+      return cands[0];
+    }
+    function srcName(){ var n=$('.dd-srcname').text(); return (n||'').trim(); }
+    function epName(){ var g=$('.dd-epgrid:visible'); var e=g.find('.dd-epbtn.cur'); if(!e.length){ e=$('.dd-epbtn.cur'); } return e.length? e.first().text().trim():''; }
+    function setTexts(){ var s=srcName(),e=epName(); var t=(s? s+' · ':'')+(e||''); if(titleEl){ titleEl.textContent=t||'正在加载…'; } if(tipEl){ tipEl.textContent='正在加载: '+(t||'视频'); } }
+    setTexts();
+    if(!DD_AUTOPLAY){
+      // 封面态：品牌 / 当前线路 / "请选择集数开始播放"，不自动播放、不设失败超时
+      mask.classList.add('cover');
+      // 首页/点影片进入（首集、非自动播放）：默认选中列表第一个线路，并显示其选集
+      if({$param.sid}==1 && {$param.nid}==1){
+        var $f0=$('.dd-srcitem').first();
+        if($f0.length && !$f0.hasClass('on')){
+          var _f0=$f0.attr('data-from'), _n0=$f0.attr('data-name')||'';
+          $('.dd-srcitem').removeClass('on'); $f0.addClass('on');
+          $('.dd-srcname').text(_n0); $('#dd-plm-title').text(_n0);
+          $('.dd-epgrid').hide(); $('#pl-'+_f0).css('display','grid');
+        }
+      }
+      if(titleEl){ titleEl.textContent = srcName() || ''; }
+      $('.dd-epbtn').removeClass('cur').find('.dd-ep-bars').remove(); // 一进入不显示任何"当前/播放中"
+      return;
+    }
+    var done=false, timer=null;
+    function hideMask(){ if(done){ return; } done=true; mask.classList.add('hide'); if(timer){ clearTimeout(timer); } dd_clear_tried(); }
+    var __ddAutoSwitchCount = 0;
+    // 线路定格（2026-11-13）：0 = 彻底关闭自动换源。失败只提示 + 手动「更换播放源」，
+    // 绝不再自行切线路（此前 3 次连跳会让用户"没点播放线路就变了"）。
+    // 回滚：把 0 改回 3。
+    var DD_AUTO_SWITCH_MAX = 0;
+    function ddSwitchSource(from) {
+      var item = document.querySelector('.dd-srcitem[data-from="'+from+'"]');
+      if(!item){ return false; }
+      var grid = document.getElementById('pl-'+from);
+      // 在目标线路里选「与当前集对应」的那一集
+      var curEp = document.querySelector('.dd-epbtn.cur');
+      var curNid = 1;
+      if(curEp){ var m=(curEp.getAttribute('href')||'').match(/\/nid\/(\d+)/); if(m){ curNid=m[1]; } }
+      var ep = null;
+      if(grid){
+        ep = grid.querySelector('.dd-epbtn.cur');
+        if(!ep || !ep.getAttribute('data-url')){
+          var eps=grid.querySelectorAll('.dd-epbtn');
+          for(var i=0;i<eps.length;i++){
+            var h=eps[i].getAttribute('href')||'';
+            // 精确匹配 /nid/N，避免 nid/1 误命中 nid/10（2026-11-11 修复）
+            var hm=h.match(/\/nid\/(\d+)/);
+            if(hm && hm[1]===curNid){ ep=eps[i]; break; }
+          }
+        }
+        if(!ep || !ep.getAttribute('data-url')){ ep=grid.querySelector('.dd-epbtn'); }
+      }
+      var url = ep ? (ep.getAttribute('data-url')||'') : '';
+      var href = ep ? (ep.getAttribute('href')||'') : '';
+      if(!url){
+        if(href){ location.href = ddPlay(href); }
+        return false;
+      }
+      var isParse = (item.getAttribute('data-ps')==='1');
+      var isM3u8 = /\.m3u8(\?|$)/i.test(url);
+      // 更新 UI 选中态（不重载页面）
+      document.querySelectorAll('.dd-srcitem').forEach(function(x){ x.classList.remove('on'); });
+      item.classList.add('on');
+      var nm = item.getAttribute('data-name')||'';
+      var sn = document.querySelector('.dd-srcname'); if(sn){ sn.textContent=nm; }
+      var et = document.getElementById('dd-plm-title'); if(et){ et.textContent=nm; }
+      document.querySelectorAll('.dd-epgrid').forEach(function(g){ g.style.display='none'; });
+      if(grid){ grid.style.display='grid'; }
+      // 同步地址栏（保留 dd_play=1，不触发导航）
+      try{
+        if(href && !/[?&]dd_play=1/.test(href)){ href += (href.indexOf('?')>=0?'&':'?')+'dd_play=1'; }
+        if(href){ history.replaceState(null,'',href); }
+      }catch(e){}
+      // 换源后线路变了，「上一集/下一集」必须跟着新线路重算，
+      // 否则点下一集会跳回换源前那条线路（2026-11-11 修复）
+      ddSyncNavOnSwitch(grid, ep);
+      if(!window.__ddSwitchTo){ if(href){ location.href = ddPlay(href); } return false; }
+      window.__ddSwitchTo(url, isM3u8, isParse).then(function(){
+        done=false; mask.classList.remove('fail','hide','cover');
+        if(timer){ clearTimeout(timer); }
+        timer=setTimeout(function(){ if(!done){ showFail(); } }, 20000);
+      }).catch(function(){
+        done=true; if(timer){ clearTimeout(timer); } mask.classList.add('fail');
+      });
+      return true;
+    }
+    /* 换源后重算上一集/下一集：以目标线路内当前集的相邻集为准 */
+    function ddSyncNavOnSwitch(grid, ep){
+      try{
+        if(!window.__ddSetNav){ return; }
+        var next='', prev='';
+        if(grid && ep){
+          var eps=grid.querySelectorAll('.dd-epbtn[data-url]');
+          var idx=-1;
+          for(var i=0;i<eps.length;i++){ if(eps[i]===ep){ idx=i; break; } }
+          if(idx>=0){
+            if(idx+1<eps.length){ next=eps[idx+1].getAttribute('href')||''; }
+            if(idx>0){ prev=eps[idx-1].getAttribute('href')||''; }
+          }
+        }
+        window.__ddSetNav(next, prev);
+      }catch(e){}
+    }
+    function showFail(){
+      if(done){ return; }
+      // 夸克清爽模式 / 已正常起播：绝不自动跳转（用户反馈“观看一会就自动刷新”）
+      if(window.__ddLite || window.__ddPlaying){ hideMask(); return; }
+      var u = dd_next_source_url();
+      if(u && __ddAutoSwitchCount < DD_AUTO_SWITCH_MAX){
+        __ddAutoSwitchCount++;
+        dd_mark_tried(u.from);
+        try{ var a0=window.__ddp; if(a0 && a0.notice && a0.notice.show){ a0.notice.show('当前源无法播放，正在自动切换…'); } }catch(e){}
+        ddSwitchSource(u.from);
+        return;
+      }
+      done=true; if(timer){ clearTimeout(timer); } mask.classList.add('fail');
+    }
+    var bound=false;
+    var epCur=(function(){ try{ var c=$('.dd-epbtn.cur').first(); return c.length? c.text().trim():''; }catch(e){ return ''; } })();
+    function saveProgress(t,d){
+      try{
+        var p=JSON.parse(localStorage.getItem('dd_play_hist')||'[]'); if(!p.length){ return; }
+        var key='{$obj.vod_id}', name='{$obj.vod_name}';
+        for(var i=0;i<p.length;i++){
+          if((p[i].id&&key)? String(p[i].id)===String(key) : p[i].name===name){
+            p[i].t=t; p[i].d=d;
+            p[i].prog = d>0 ? Math.min(99, Math.round(t/d*100)) : 0;
+            p[i].ep = epCur; p[i].ts = Date.now();
+            try{ p[i].link = ddPlay(location.pathname + location.search) + '#ddt=' + Math.floor(t); }catch(e){}
+            break;
+          }
+        }
+        localStorage.setItem('dd_play_hist', JSON.stringify(p));
+      }catch(e){}
+    }
+    function ddResumeFromHash(){
+      try{
+        if(!DD_AUTOPLAY) return;
+        var m=(location.hash||'').match(/ddt=(\d+)/); if(!m) return;
+        var target=parseInt(m[1],10); if(!target || target<2) return;
+        var tries=0;
+        var iv=setInterval(function(){
+          tries++;
+          if(tries>14){ clearInterval(iv); return; }
+          var v=(box && box.querySelector('video')) || document.querySelector('video');
+          if(!v) return;
+          if(v.readyState>=1){
+            if(Math.abs(v.currentTime-target)<=8){ if(tries>1){ clearInterval(iv); } return; }
+            try{ v.currentTime=target; }catch(e){}
+          }
+        },700);
+      }catch(e){}
+    }
+    function bindVideo(v){ if(bound){ return; } bound=true; v.addEventListener('canplay',hideMask); v.addEventListener('playing',hideMask); v.addEventListener('loadeddata',function(){ if(v.readyState>=2){ hideMask(); } }); if(!window.__ddp){ v.addEventListener('error',showFail); }
+      var _last=0;
+      v.addEventListener('timeupdate',function(){ window.__ddPlaying=1; var n=Date.now(); if(n-_last<4000){ return; } _last=n; if(v.duration&&v.duration>0){ saveProgress(v.currentTime,v.duration); } });
+      v.addEventListener('ended',function(){ saveProgress(v.duration||0,v.duration||0); });
+      try{ ddResumeFromHash(); }catch(e){} }
+    var poll=setInterval(function(){
+      if(done){ clearInterval(poll); return; }
+      // 清爽模式可能把播放器挪出 #dd-dplayer，改为全文档兜底查找
+      var v=(box && box.querySelector('video')) || document.querySelector('video');
+      if(v){ if(v.currentTime>0.2 || v.readyState>=3){ window.__ddPlaying=1; } bindVideo(v); if(v.readyState>=3 || v.currentTime>0.2){ hideMask(); } }
+      var ifr=(box && box.querySelector('iframe')) || document.querySelector('iframe');
+      if(ifr && !ifr.getAttribute('data-ddb')){
+        ifr.setAttribute('data-ddb','1');
+        ifr.addEventListener('load', function(){ var s=ifr.src||''; if(!/loading|buffer|prestrain|maccms\.la/i.test(s)){ setTimeout(hideMask,600); } });
+      }
+    },300);
+    var triedN=dd_tried_sources().length;
+    var failDelay = triedN>0 ? 20000 : 30000;   // 延长失败判定：给官采/解析源更充足加载时间（首次30s，换源后20s）
+    timer=setTimeout(function(){ if(!done){ showFail(); } }, failDelay);
+    var btn=document.getElementById('dd-plm-chsrc');
+    if(btn){
+      btn.addEventListener('click', function(ev){
+        if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+        var it = document.querySelector('.dd-srcitem:not(.on)');
+        if(it){
+          var f = it.getAttribute('data-from');
+          dd_mark_tried(f);
+          ddSwitchSource(f);
+          return;
+        }
+        var $src=$('.dd-source');
+        if($src.length){ $src.addClass('open'); }
+        btn.textContent='已展开播放源，请选择';
+        btn.className='dd-plm-btn is-off';
+      }, false);
+    }
+  })();
+});
+</script>
+<script>
+/* ===== 线路测速：进页面自动测每条线路 m3u8 延迟（纯前端 no-cors，不测吞吐） ===== */
+(function(){
+  function ddSpeedTest(){
+    if(window.__ddLite) return;
+    var items=document.querySelectorAll('.dd-srcitem');
+    if(!items.length) return;
+    Array.prototype.forEach.call(items,function(it){
+      if(it.querySelector('.dd-src-spd')) return;
+      var from=it.getAttribute('data-from')||'';
+      var grid=document.getElementById('pl-'+from);
+      var a=grid? grid.querySelector('.dd-epbtn[data-url]') : null;
+      var u=a? (a.getAttribute('data-url')||'') : '';
+      var b=document.createElement('em');
+      b.className='dd-src-spd'; b.textContent='…';
+      it.appendChild(b);
+      if(!u){ b.className='dd-src-spd bad'; b.textContent='无'; return; }
+      var t0=(window.performance&&performance.now)?performance.now():Date.now();
+      var done=false;
+      var ctrl=(window.AbortController)?new AbortController():null;
+      var tm=setTimeout(function(){
+        if(done) return; done=true;
+        try{ if(ctrl) ctrl.abort(); }catch(e){}
+        b.className='dd-src-spd bad'; b.textContent='超时';
+      },6000);
+      var opt={mode:'no-cors',cache:'no-store'};
+      if(ctrl) opt.signal=ctrl.signal;
+      fetch(u,opt).then(function(){
+        if(done) return; done=true; clearTimeout(tm);
+        var ms=Math.round(((window.performance&&performance.now)?performance.now():Date.now())-t0);
+        var c= ms<300?'ok':(ms<1000?'mid':'bad');
+        b.className='dd-src-spd '+c; b.textContent=ms+'ms';
+      }).catch(function(){
+        if(done) return; done=true; clearTimeout(tm);
+        b.className='dd-src-spd bad'; b.textContent='失败';
+      });
+    });
+  }
+  function go(){ setTimeout(ddSpeedTest,2500); }
+  if(document.readyState==='complete'){ go(); }
+  else { window.addEventListener('load',function(){ go(); }); }
+})();
+</script>
+
+<!-- DD_COLLECT_BTN_BEGIN -->
+<div class="ddcl-mask" id="ddcl-mask">
+  <div class="ddcl-modal">
+    <div class="ddcl-head">
+      <h3>收录到线路</h3>
+      <p id="ddcl-sub">选择要收录的线路</p>
+      <button type="button" class="ddcl-close" id="ddcl-close" aria-label="关闭">×</button>
+    </div>
+    <div class="ddcl-list" id="ddcl-list"></div>
+    <div class="ddcl-foot">
+      <button type="button" class="ddcl-cancel" id="ddcl-cancel">取消</button>
+      <button type="button" class="ddcl-ok" id="ddcl-ok" disabled>确认收录 (0)</button>
+    </div>
+  </div>
+</div>
+<div class="ddcl-toast" id="ddcl-toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  if(!window.jQuery){ return; }
+  var $ = window.jQuery;
+  var ID = '{$obj.vod_id}';
+  var HAVE = {};
+  $('.dd-srcitem').each(function(){ var f=$(this).attr('data-from')||''; if(f) HAVE[f]=true; });
+  var LINES = [
+    ['tw','自营线路'],
+    ['bfzym3u8','暴风资源'],
+    ['xiguam3u8','西瓜资源'],
+    ['360zy','360资源'],
+    ['dyttm3u8','电影天堂']
+  ];
+  var mask=$('#ddcl-mask'), list=$('#ddcl-list'), ok=$('#ddcl-ok'), toast=$('#ddcl-toast');
+  var tmr=null, busy=false;
+  function tip(msg,ms){
+    toast.text(msg); toast.addClass('on');
+    clearTimeout(tmr); tmr=setTimeout(function(){ toast.removeClass('on'); }, ms||2500);
+  }
+  function close(){ if(busy) return; mask.removeClass('on'); }
+  function render(){
+    var h='', got=0;
+    for(var i=0;i<LINES.length;i++){
+      var f=LINES[i][0], n=LINES[i][1], has=!!HAVE[f];
+      if(has) got++;
+      h+='<div class="ddcl-row'+(has?' disabled':'')+'" data-from="'+f+'">'
+        +'<i class="ddcl-bar"></i><div class="ddcl-info"><div class="ddcl-name">'+n+'</div></div>'
+        +'<span class="ddcl-tag">'+(has?'已收录':'未收录')+'</span>'
+        +'<span class="ddcl-chk">'+(has?'✓':'')+'</span></div>';
+    }
+    list.html(h);
+    $('#ddcl-sub').text('{$obj.vod_name} · 已收录 '+got+' 条线路 · 收录后刷新页面即可切换');
+    ok.prop('disabled',true).text('确认收录 (0)');
+    list.find('.ddcl-row').each(function(){
+      var row=$(this), f=row.attr('data-from');
+      row.on('click',function(){
+        if(busy) return;
+        if(row.hasClass('disabled')){
+          tip('「'+row.find('.ddcl-name').text()+'」已收录，无需重复写入');
+          return;
+        }
+        row.toggleClass('sel');
+        if(row.hasClass('sel')) row.find('.ddcl-chk').text('✓');
+        else row.find('.ddcl-chk').text('');
+        var n=list.find('.ddcl-row.sel').length;
+        ok.prop('disabled',n===0).text('确认收录 ('+n+')');
+      });
+    });
+  }
+  $('#dd-collect').on('click',function(e){ e.preventDefault(); render(); mask.addClass('on'); });
+  $('#ddcl-close').on('click',close);
+  $('#ddcl-cancel').on('click',close);
+  mask.on('click',function(e){ if(e.target===this) close(); });
+  $(document).on('keydown',function(e){ if(e.key==='Escape') close(); });
+
+  ok.on('click',function(){
+    if(busy) return;
+    var picked=list.find('.ddcl-row.sel');
+    if(!picked.length) return;
+    var tasks=[];
+    picked.each(function(){ var r=$(this); tasks.push([r.attr('data-from'), r.find('.ddcl-name').text()]); });
+    busy=true; ok.prop('disabled',true).text('提交中…');
+    var i=0, good=[], bad=[];
+    function next(){
+      if(i>=tasks.length){
+        busy=false;
+        if(good.length){
+          for(var k=0;k<tasks.length;k++){
+            var f=tasks[k][0];
+            if(!HAVE[f]){ HAVE[f]=true; var row=list.find('.ddcl-row[data-from="'+f+'"]');
+              row.addClass('disabled').find('.ddcl-tag').text('已收录'); }
+          }
+          tip('已收录：'+good.join('、')+'，刷新页面后可切换',3600);
+        }
+        if(bad.length){ tip('失败：'+bad.join('；'),4200); }
+        list.find('.ddcl-row.sel').removeClass('sel').find('.ddcl-chk').text('');
+        ok.prop('disabled',true).text('确认收录 (0)');
+        return;
+      }
+      var t=tasks[i++], f=t[0], n=t[1];
+      $.ajax({
+        url:'/collect_line.php', type:'POST', dataType:'json', timeout:45000,
+        data:{ id:ID, from:f },
+        success:function(r){
+          if(r && r.code===0){ good.push(n+(r.written?'':'（已存在）')); }
+          else { bad.push(n+':'+(r&&r.msg?r.msg:'写入失败')); }
+        },
+        error:function(x){
+          var m='网络错误';
+          try{ if(x.responseJSON&&x.responseJSON.msg) m=x.responseJSON.msg; }catch(e){}
+          bad.push(n+':'+m);
+        },
+        complete:function(){ next(); }
+      });
+    }
+    next();
+  });
+})();
+</script>
+<!-- DD_COLLECT_BTN_END -->
+</body>
+</html>
